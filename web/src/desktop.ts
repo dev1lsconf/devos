@@ -41,7 +41,8 @@
 import { useSyncExternalStore } from "react";
 import { createStore } from "./store.ts";
 
-export const PICSUM = "https://picsum.photos";
+export const UNSPLASH_USER = "jeffreykam";
+export const UNSPLASH_PHOTOS = `https://unsplash.com/napi/users/${UNSPLASH_USER}/photos`;
 /** The Cache API's cache of the photo shown last (one entry). */
 export const CACHE_NAME = "kw-wallpaper-v1";
 const CACHE_PATH = "/__kw/wallpaper";
@@ -56,14 +57,16 @@ const THUMB_W = 240, THUMB_H = 150;
 export const LIGHT_LUMA = 0.5;
 
 export interface Photo {
-	/** Picsum's id. */
+	/** Photo id (Unsplash id). */
 	id: string;
 	author: string;
-	/** The photo's Unsplash id (https://unsplash.com/photos/<src>), for the credit. */
+	/** The photo's Unsplash page id (https://unsplash.com/photos/<src>), for the credit. */
 	src: string;
 	/** Its full size in px. */
 	w: number;
 	h: number;
+	/** Unsplash images base URL, when the photo comes from Unsplash. */
+	raw?: string;
 }
 export interface Preset { id: string; name: string; css: string; luma: number }
 export type Wallpaper = { kind: "random" } | { kind: "default" } | { kind: "preset"; id: string } | { kind: "photo"; photo: Photo };
@@ -97,32 +100,9 @@ export const PRESETS: Preset[] = [
 	{ id: "black", name: "Black", css: "#000", luma: 0 },
 ];
 
-/** Curated Picsum photos, Random's pool (stable ids; author and Unsplash id from /v2/list). */
+/** Default wallpapers: Jeffrey Kam (@jeffreykam) on Unsplash. */
 export const PHOTOS: Photo[] = [
-	{ id: "1022", author: "Vashishtha Jogi", w: 5000, h: 2813, src: "bClr95glx6k" },
-	{ id: "1042", author: "Jeremy Thomas", w: 3333, h: 5000, src: "rMmibFe4czY" },
-	{ id: "1019", author: "Patrick Fore", w: 5000, h: 3333, src: "V6s1cmE39XM" },
-	{ id: "1015", author: "Alexey Topolyanskiy", w: 5000, h: 3333, src: "-oWyJoSqBRM" },
-	{ id: "1018", author: "Andrew Ridley", w: 3914, h: 2935, src: "Kt5hRENuotI" },
-	{ id: "1016", author: "Philippe Wuyts", w: 3844, h: 2563, src: "_h7aBovKia4" },
-	{ id: "1036", author: "Wolfgang Lutz", w: 4608, h: 3072, src: "yOujaSETXlo" },
-	{ id: "1043", author: "Christian Joudrey", w: 5000, h: 3333, src: "mWRR1xj95hg" },
-	{ id: "1041", author: "Tim Marshall", w: 5000, h: 2813, src: "yEOCA6oiVqg" },
-	{ id: "1051", author: "Ales Krivec", w: 4928, h: 3264, src: "HkTMcmlMOUQ" },
-	{ id: "10", author: "Paul Jarvis", w: 2500, h: 1667, src: "6J--NXulQCs" },
-	{ id: "1002", author: "NASA", w: 4312, h: 2868, src: "6-jTZysYY_U" },
-	{ id: "1039", author: "Andrew Coelho", w: 5000, h: 3337, src: "VB-w_3dnyvI" },
-	{ id: "1044", author: "Steve Carter", w: 4032, h: 2268, src: "Ixp4YhCKZkI" },
-	{ id: "1050", author: "Joseph Barrientos", w: 5000, h: 3333, src: "xcC5ozHk_N8" },
-	{ id: "1037", author: "Jordan McQueen", w: 5000, h: 3333, src: "93g2k8D1Mi8" },
-	{ id: "122", author: "Vadim Sherbakov", w: 4147, h: 2756, src: "xS_RzdD5CFE" },
-	{ id: "28", author: "Jerry Adney", w: 4928, h: 3264, src: "_WiFMBRT7Aw" },
-	{ id: "29", author: "Go Wild", w: 4000, h: 2670, src: "V0yAek6BgGk" },
-	{ id: "1053", author: "Anna Popović", w: 3596, h: 2393, src: "x7HJdJZqplo" },
-	{ id: "110", author: "Kenneth Thewissen", w: 5000, h: 3333, src: "D76DklsG-5U" },
-	{ id: "124", author: "Anton Sulsky", w: 3504, h: 2336, src: "fj0tFloTPGQ" },
-	{ id: "15", author: "Paul Jarvis", w: 2500, h: 1667, src: "NYDo21ssGao" },
-	{ id: "16", author: "Paul Jarvis", w: 2500, h: 1667, src: "gkT4FfgHO5o" },
+	{ id: "Nzw3HHsNHYU", author: "Jeffrey Kam", w: 3264, h: 2448, src: "Nzw3HHsNHYU", raw: "https://images.unsplash.com/5/missionpeak.jpg" },
 ];
 
 export const DEFAULT_PREFS: Prefs = { wallpaper: { kind: "random" }, dim: DIM_DEFAULT, blur: false, last: null };
@@ -131,11 +111,12 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length < 200;
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** A photo's fields checked (a Picsum id is digits), or null. */
+/** A photo's fields checked, or null. */
 export function parsePhoto(v: unknown): Photo | null {
 	const p = v as Partial<Photo> | null;
-	if (!p || !isStr(p.id) || !/^\d+$/.test(p.id) || !isStr(p.author) || !isStr(p.src)) return null;
-	return { id: p.id, author: p.author, src: p.src, w: isNum(p.w) && p.w > 0 ? p.w : 5000, h: isNum(p.h) && p.h > 0 ? p.h : 5000 };
+	if (!p || !isStr(p.id) || !isStr(p.author) || !isStr(p.src)) return null;
+	const raw = isStr((p as { raw?: unknown }).raw) ? (p as { raw: string }).raw : undefined;
+	return { id: p.id, author: p.author, src: p.src, w: isNum(p.w) && p.w > 0 ? p.w : 5000, h: isNum(p.h) && p.h > 0 ? p.h : 5000, raw };
 }
 
 /** The saved preferences (the defaults for anything missing or malformed). */
@@ -175,18 +156,21 @@ export function photoSize(vw: number, vh: number, dpr: number, photo?: { w: numb
 	return { w: step(w), h: step(h) };
 }
 
-export const photoUrl = (id: string, w: number, h: number): string => `${PICSUM}/id/${encodeURIComponent(id)}/${w}/${h}.webp`;
-export const thumbUrl = (id: string): string => photoUrl(id, THUMB_W, THUMB_H);
+export const photoUrl = (photo: Photo, w: number, h: number): string => {
+	const raw = photo.raw ?? `https://images.unsplash.com/photo-${encodeURIComponent(photo.src)}`;
+	return `${raw}?auto=format&fit=crop&w=${w}&h=${h}&q=80&fm=webp`;
+};
+export const thumbUrl = (photo: Photo): string => photoUrl(photo, THUMB_W, THUMB_H);
 /** The photo's page on Unsplash (the credit's link). */
 export const photoLink = (p: Photo): string => `https://unsplash.com/photos/${encodeURIComponent(p.src)}`;
 
-/** Picsum's /v2/list entries as photos: landscape ones only, the malformed dropped. */
+/** Unsplash NAPI photo entries as wallpapers. */
 export function parseList(list: unknown): Photo[] {
 	if (!Array.isArray(list)) return [];
 	const out: Photo[] = [];
-	for (const e of list as { id?: unknown; author?: unknown; width?: unknown; height?: unknown; url?: unknown }[]) {
-		const src = typeof e?.url === "string" ? e.url.split("/").filter(Boolean).pop() : undefined;
-		const p = parsePhoto({ id: e?.id, author: e?.author, src, w: e?.width, h: e?.height });
+	for (const e of list as { id?: unknown; width?: unknown; height?: unknown; urls?: { raw?: unknown }; user?: { name?: unknown } }[]) {
+		const raw = typeof e?.urls?.raw === "string" ? e.urls.raw.split("?")[0] : undefined;
+		const p = parsePhoto({ id: e?.id, author: e?.user?.name, src: e?.id, w: e?.width, h: e?.height, raw });
 		if (p && p.w >= p.h) out.push(p);
 	}
 	return out;
@@ -341,7 +325,7 @@ const plain = (ms: number): RequestInit => ({ mode: "cors", credentials: "omit",
 /** The photo from the network at this viewport's size; low priority on load (`low`), so the kernel's downloads go first. */
 async function fetchPhoto(photo: Photo, low = false): Promise<Blob> {
 	const { w, h } = photoSize(innerWidth, innerHeight, devicePixelRatio, photo);
-	const r = await fetch(photoUrl(photo.id, w, h), { ...plain(30_000), ...(low ? { priority: "low" } : {}) } as RequestInit);
+	const r = await fetch(photoUrl(photo, w, h), { ...plain(30_000), ...(low ? { priority: "low" } : {}) } as RequestInit);
 	if (!r.ok) throw new Error(`HTTP ${r.status}`);
 	const blob = await r.blob();
 	if (!blob.type.startsWith("image/")) throw new Error("not an image");
@@ -486,18 +470,18 @@ export async function setBlur(on: boolean): Promise<void> {
 	else if (blurUrl) URL.revokeObjectURL(blurUrl);
 }
 
-/** Another page of Picsum's list (Settings' More): a dozen landscape photos not in PHOTOS. */
+/** More photos from Jeffrey Kam's Unsplash profile. */
 export async function morePhotos(): Promise<void> {
 	if (desktop$.get().moreBusy) return;
 	desktop$.set({ moreBusy: true, error: null });
 	try {
-		const page = 1 + Math.floor(Math.random() * 33); // about 990 photos, 30 a page
-		const r = await fetch(`${PICSUM}/v2/list?page=${page}&limit=30`, plain(20_000));
+		const page = 1 + Math.floor(Math.random() * 4);
+		const r = await fetch(`${UNSPLASH_PHOTOS}?per_page=30&page=${page}`, plain(20_000));
 		if (!r.ok) throw new Error(`HTTP ${r.status}`);
-		const known = new Set(PHOTOS.map((p) => p.id));
+		const known = new Set([...PHOTOS, ...desktop$.get().more].map((p) => p.id));
 		desktop$.set({ more: parseList(await r.json()).filter((p) => !known.has(p.id)).slice(0, 12) });
 	} catch {
-		desktop$.set({ error: "Could not reach picsum.photos." });
+		desktop$.set({ error: `Could not reach Unsplash (@${UNSPLASH_USER}).` });
 	} finally {
 		desktop$.set({ moreBusy: false });
 	}

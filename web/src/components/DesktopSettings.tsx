@@ -101,7 +101,7 @@ function Builtins() {
 function Thumb({ photo }: { photo: Photo }) {
 	const [failed, setFailed] = useState(false);
 	return failed ? <span className="absolute inset-0 bg-hover" />
-		: <img src={thumbUrl(photo.id)} alt="" crossOrigin="anonymous" referrerPolicy="no-referrer" loading="lazy" decoding="async" draggable={false}
+		: <img src={thumbUrl(photo)} alt="" crossOrigin="anonymous" referrerPolicy="no-referrer" loading="lazy" decoding="async" draggable={false}
 			onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />;
 }
 
