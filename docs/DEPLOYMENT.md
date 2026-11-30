@@ -10,11 +10,19 @@ devOS is deployed to GitHub Pages via workflow (`.github/workflows/` / Pages bui
 
 ## Vercel / self-host static
 
-The repo includes `vercel.json`:
+Two `vercel.json` files, each complete for the Root Directory it sits in:
 
-- Install: `bun install --cwd web`
-- Build: `bun run --cwd web build`
-- Output: `web/.output/public`
+- repo root (Root Directory empty / `.`): install `bun install --cwd web`,
+  build `bun run --cwd web build`, output `web/.output/public`;
+- `web/vercel.json` (Root Directory `web`): install `bun install`, build
+  `bun run build`, output `.output/public`.
+
+The project's Root Directory must match the file whose commands run: with
+Root Directory `web` the install runs inside `web`, so a `--cwd web` there
+resolves to `web/web` and fails with `ENOENT`. Leave the Install, Build and
+Output Directory fields on Auto so the matching `vercel.json` wins. Both
+files set the COOP/COEP/CORP headers the page needs for cross-origin
+isolation.
 
 For Vercel/root-domain deploys, set `VITE_BASE=/` (do **not** use `/devos/`).
 
