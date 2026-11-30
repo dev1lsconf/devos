@@ -9,7 +9,13 @@
 
 PATH=/run/kw-lower/bin
 if [ -f /etc/os-release ]; then
-	echo "Welcome to $(. /etc/os-release; echo "${PRETTY_NAME:-$NAME}") on devOS (powered by unkernel, $(uname -m))"
+	. /etc/os-release
+	name="${PRETTY_NAME:-$NAME}"
+	brand="$name"
+	case ",${KW_IMAGE_TAGS:-}," in
+	*,devos,*) brand="devOS ($name)" ;;
+	esac
+	echo "Welcome to $brand (powered by unkernel, $(uname -m))"
 fi
 if [ -s /run/kw-overlay.msg ]; then
 	y= reset=

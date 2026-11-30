@@ -1,10 +1,11 @@
-Welcome to unkernel
-===================
+Welcome to devOS
+================
 
-This is a Linux 7.3 kernel compiled to WebAssembly, running in a web
-page or in Node.js on your machine; nothing runs on a server. The kernel
-is native wasm, and the programs are unmodified aarch64 Linux binaries,
-run by kwemu, an aarch64 CPU that is linked into the kernel.
+devOS runs a real Linux 7.3 kernel compiled to WebAssembly in your browser
+or in Node.js on your machine; nothing runs on a server. The kernel is native
+wasm, and programs are unmodified aarch64 Linux binaries run by kwemu, the
+AArch64 CPU emulator linked into the kernel. devOS is built on the unkernel
+engine.
 
 User space is @NAME@ (@USERLAND@).
 You are "user", and this is your home directory. sudo works without a
@@ -94,3 +95,4 @@ Limits
 - No strace or gdb (no ptrace register sets), no seccomp.
 
 Source, docs and the JavaScript SDK: @REPO@
+Upstream engine: https://github.com/pithings/unkernel

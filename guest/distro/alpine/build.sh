@@ -114,8 +114,29 @@ fi
 # --- the user ----------------------------------------------------------------------
 if [ -x "$stage/usr/bin/doas" ] && [ -x "$stage/usr/bin/sudo" ]; then
 	install_user "$stage" /bin/sh wheel audio video input users
-	install_readme "$stage" alpine NAME="Alpine Linux" USERLAND="musl, busybox" PKG="apk add" \
-		MIRROR="Alpine's" AUTO=KW_AUTO_APK DISTRO=alpine REPO=https://github.com/pithings/unkernel
+	# devOS branding: keep upstream distro identity visible but clear.
+for osr in "$stage/etc/os-release" "$stage/usr/lib/os-release"; do
+	[ -f "$osr" ] || continue
+	python3 -I - "$osr" <<'PYOS'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+def setk(k, v):
+    global s
+    line = f'{k}={v}\n'
+    if re.search(rf'(?m)^{re.escape(k)}=', s): s = re.sub(rf'(?m)^{re.escape(k)}=.*$', line.rstrip(), s)
+    else: s += ('' if s.endswith('\n') else '\n') + line
+setk('PRETTY_NAME', '"devOS (Alpine Linux)"')
+setk('NAME', '"devOS"')
+setk('ID', 'devos')
+setk('ID_LIKE', 'alpine')
+setk('HOME_URL', '"https://github.com/dev1lsconf/devos"')
+setk('BUG_REPORT_URL', '"https://github.com/dev1lsconf/devos/issues"')
+p.write_text(s)
+PYOS
+done
+install_readme "$stage" alpine NAME="Alpine Linux" USERLAND="musl, busybox" PKG="apk add" \
+		MIRROR="Alpine's" AUTO=KW_AUTO_APK DISTRO=alpine REPO=https://github.com/dev1lsconf/devos
 fi
 
 distro_images alpine "$stage" "$ALPINE_TARBALL" "alpine-$ALPINE_VERSION" "${user_owner[@]}"

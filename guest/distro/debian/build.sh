@@ -197,8 +197,30 @@ grep -qx 'rg ripgrep' "$stage/usr/lib/kw-commands" ||
 # --- boot ---------------------------------------------------------------------
 # The hostname (the kw layer's rc sets it from /etc/hostname); DNS comes
 # with the DHCP lease (/usr/lib/kw/udhcpc writes /etc/resolv.conf).
-echo unkernel > "$stage/etc/hostname"
-printf '127.0.0.1\tlocalhost\n127.0.1.1\tunkernel\n::1\tlocalhost ip6-localhost ip6-loopback\n' > "$stage/etc/hosts"
+echo devos > "$stage/etc/hostname"
+printf '127.0.0.1\tlocalhost\n127.0.1.1\tdevos\n::1\tlocalhost ip6-localhost ip6-loopback\n' > "$stage/etc/hosts"
+# Keep the kernel release string as the upstream engine, but brand the
+# user-facing distro identity as devOS.
+for osr in "$stage/etc/os-release" "$stage/usr/lib/os-release"; do
+	[ -f "$osr" ] || continue
+	python3 -I - "$osr" <<'PYOS'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+def setk(k, v):
+    global s
+    line = f'{k}={v}\n'
+    if re.search(rf'(?m)^{re.escape(k)}=', s): s = re.sub(rf'(?m)^{re.escape(k)}=.*$', line.rstrip(), s)
+    else: s += ('' if s.endswith('\n') else '\n') + line
+setk('PRETTY_NAME', '"devOS (Debian GNU/Linux 13)"')
+setk('NAME', '"devOS"')
+setk('ID', 'devos')
+setk('ID_LIKE', 'debian')
+setk('HOME_URL', '"https://github.com/dev1lsconf/devos"')
+setk('BUG_REPORT_URL', '"https://github.com/dev1lsconf/devos/issues"')
+p.write_text(s)
+PYOS
+done
 
 # /sbin/init -> /usr/local/sbin/kw-init (rootfs/usr/sbin/init), poweroff,
 # halt and reboot for it, and the shell's prompt.
