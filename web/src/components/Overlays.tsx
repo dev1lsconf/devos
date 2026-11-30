@@ -168,34 +168,53 @@ export function Onboarding() {
 		ui.closeOnboarding(true);
 	};
 	return (
-		<Dialog id="onboarding" open={open} onCancel={close} size="sheet" labelledBy="onboarding-title" describedBy="onboarding-msg">
+		<Dialog id="onboarding" open={open} onCancel={close} size="sheet" labelledBy="onboarding-title" describedBy="onboarding-msg"
+			className="!w-[min(720px,calc(100vw-24px))] !text-left">
 			{open && (
-				<AlertContent id="onboarding" icon="mark" title="Welcome to devOS" msg="A browser-first Linux desktop: real Linux, persistent /data, and upstream engine compatibility."
-					actions={<AlertButton id="onboarding-close" kind="primary" onClick={close}>Start</AlertButton>}>
-					<div className="mt-3 space-y-3 text-left text-[12.5px] text-muted">
-						<section>
-							<h3 className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">What to know</h3>
-							<ul className="list-disc space-y-1 pl-4">
-								<li><span className="text-fg">/data</span> keeps your files and root overlay changes in this browser profile.</li>
-								<li>Use <button type="button" className="underline decoration-line hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("storage"); }}>Settings → Storage</button> to Export, Import, Reset, or enter Safe mode.</li>
-								<li>Shortcuts: <span className="text-fg">Ctrl-A</span>/<span className="text-fg">⌘J</span> prefix, then a key. Open <button type="button" className="underline decoration-line hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("keys"); }}>Keyboard</button> for the full list.</li>
+				<div className="p-0">
+					<div className="flex items-start gap-4 border-b border-line pb-4">
+						<div className="shrink-0 pt-0.5"><Mark size={40} /></div>
+						<div className="min-w-0">
+							<h2 id="onboarding-title" className="text-[18px] font-semibold leading-tight text-fg">Welcome to devOS</h2>
+							<p id="onboarding-msg" className="mt-1 text-[13px] leading-relaxed text-muted">
+								A browser-first Linux desktop. Run real Linux in WebAssembly, keep your work in <span className="font-medium text-fg">/data</span>, and boot with presets that fit your workflow.
+							</p>
+						</div>
+					</div>
+
+					<div className="mt-4 grid gap-4 md:grid-cols-2">
+						<section className="rounded-xl border border-line bg-surface/40 p-4">
+							<h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">What to know</h3>
+							<ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-muted">
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">1</span><span><span className="font-medium text-fg">Persistent data.</span> Files and root overlay changes live in <code className="rounded bg-bg px-1 py-0.5 text-[12px] text-fg">/data</code> in this browser profile.</span></li>
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">2</span><span><span className="font-medium text-fg">Storage controls.</span> <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("storage"); }}>Settings → Storage</button> has Export, Import, Reset, and Safe mode.</span></li>
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">3</span><span><span className="font-medium text-fg">Shortcuts.</span> Press <kbd className="rounded border border-line bg-bg px-1.5 py-0.5 text-[11px] text-fg">Ctrl-A</kbd> / <kbd className="rounded border border-line bg-bg px-1.5 py-0.5 text-[11px] text-fg">⌘J</kbd>, then a key. See <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("keys"); }}>Keyboard</button>.</span></li>
 							</ul>
 						</section>
-						<section>
-							<h3 className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">Boot presets</h3>
-							<p className="mb-2 text-faint">Pick a preset to prefill settings; reboot to apply.</p>
-							<div className="grid gap-2 sm:grid-cols-2">
+
+						<section className="rounded-xl border border-line bg-surface/40 p-4">
+							<h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Boot presets</h3>
+							<p className="mt-2 text-[12px] leading-relaxed text-muted">Pick a preset to prefill settings. Reboot to apply.</p>
+							<div className="mt-3 grid gap-2">
 								{BOOT_PRESETS.map((p) => (
-									<button key={p.id} type="button" className="btn btn-sm h-auto flex-col items-start gap-0.5 py-2 text-left"
-										onClick={() => pickPreset(p.id)} title={p.desc}>
-										<span className="text-fg">{p.label}</span>
-										<span className="text-[11px] font-normal text-faint">{p.desc}</span>
+									<button key={p.id} type="button" className="group rounded-lg border border-line bg-bg/40 px-3 py-2.5 text-left transition hover:border-line-strong hover:bg-bg/70 focus-visible:outline-2 focus-visible:outline-accent"
+										onClick={() => pickPreset(p.id)}>
+										<div className="flex items-center justify-between gap-3">
+											<span className="text-[13px] font-medium text-fg">{p.label}</span>
+											<span className="text-[11px] text-faint group-hover:text-muted">Select</span>
+										</div>
+										<p className="mt-0.5 text-[12px] leading-relaxed text-muted">{p.desc}</p>
 									</button>
 								))}
 							</div>
 						</section>
 					</div>
-				</AlertContent>
+
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+						<p className="text-[12px] text-faint">You can reopen this from Settings → About.</p>
+						<AlertButton id="onboarding-close" kind="primary" className="!flex-none !min-w-[120px]" onClick={close}>Get started</AlertButton>
+					</div>
+				</div>
 			)}
 		</Dialog>
 	);
