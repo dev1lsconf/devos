@@ -213,9 +213,11 @@ def setk(k, v):
     if re.search(rf'(?m)^{re.escape(k)}=', s): s = re.sub(rf'(?m)^{re.escape(k)}=.*$', line.rstrip(), s)
     else: s += ('' if s.endswith('\n') else '\n') + line
 setk('PRETTY_NAME', '"devOS (Debian GNU/Linux 13)"')
-setk('NAME', '"devOS"')
-setk('ID', 'devos')
+setk('NAME', '"Debian GNU/Linux"')
+setk('ID', 'debian')
 setk('ID_LIKE', 'debian')
+setk('VARIANT', '"devOS"')
+setk('VARIANT_ID', 'devos')
 setk('HOME_URL', '"https://github.com/dev1lsconf/devos"')
 setk('BUG_REPORT_URL', '"https://github.com/dev1lsconf/devos/issues"')
 p.write_text(s)
