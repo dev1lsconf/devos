@@ -102,11 +102,10 @@ export const PRESETS: Preset[] = [
 	{ id: "black", name: "Black", css: "#000", luma: 0 },
 ];
 
-/** Default wallpapers: Jeffrey Kam (@jeffreykam) + Linux wallpaper search on Unsplash. */
+/** Curated default wallpapers (Unsplash). */
 export const PHOTOS: Photo[] = [
 	{ id: "Nzw3HHsNHYU", author: "Jeffrey Kam", w: 3264, h: 2448, src: "Nzw3HHsNHYU", raw: "https://images.unsplash.com/5/missionpeak.jpg" },
 	{ id: "cYrMQA7a3Wc", author: "Anders Jildén", w: 5472, h: 3648, src: "cYrMQA7a3Wc", raw: "https://images.unsplash.com/photo-1499678329028-101435549a4e" },
-	{ id: "3l3RwQdHRHg", author: "Jonatan Pie", w: 7360, h: 4912, src: "3l3RwQdHRHg", raw: "https://images.unsplash.com/photo-1491466424936-e304919aada7" },
 	{ id: "T7K4aEPoGGk", author: "Pietro De Grandi", w: 6000, h: 4000, src: "T7K4aEPoGGk", raw: "https://images.unsplash.com/photo-1501785888041-af3ef285b470" },
 	{ id: "XVoyX7l9ocY", author: "Jack Anstey", w: 6000, h: 4000, src: "XVoyX7l9ocY", raw: "https://images.unsplash.com/photo-1505832018823-50331d70d237" },
 	{ id: "in9-n0JwgZ0", author: "Breno Machado", w: 5184, h: 3456, src: "in9-n0JwgZ0", raw: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07" },

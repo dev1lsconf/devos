@@ -185,7 +185,8 @@ export function createUi(cfg: Config) {
 		launcher: false,
 		palette: { open: false, mode: "palette", query: "" },
 		recents: JSON.parse(store("recents") || "[]") as string[],
-		onboarding: !store("onboardingSeen"),
+		// Keep onboarding visible by default on first run; do not hide it if storage read fails.
+		onboarding: store("onboardingSeen") !== "1",
 		options,
 		tailscale: initialView(cfg),
 	} satisfies UiState);

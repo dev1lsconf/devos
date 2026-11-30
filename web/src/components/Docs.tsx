@@ -1,32 +1,26 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
 // The Docs window's body (docs.ts opens the window, wm.ts draws its frame):
-// in-app devOS documentation. Cross-origin isolated pages (COEP require-corp)
-// cannot reliably embed external docs sites without matching COEP/CORP headers,
-// especially in Firefox/Zen (NS_ERROR_DOM_COEP_FAILED), so docs are rendered
-// in-app with links to the canonical GitHub docs/README.
-import { useEffect, useRef } from "react";
+// devOS documentation rendered in-app from bundled markdown. External links
+// open in a new tab; no cross-origin iframe (COEP-safe).
+import { useEffect, useRef, useState } from "react";
 import { DOCS_URL } from "../docs.ts";
 import { useWm, wm } from "../wm.ts";
 import { DocsIcon, ExternalIcon } from "./icons.tsx";
+import { DocMarkdown } from "./docs/DocContent.tsx";
+import { DEFAULT_DOC, DOC_BY_ID, DOC_PAGES } from "./docs/content.ts";
 
 const PRESS_MS = 1000;
 const tool = "grid h-7 w-7 flex-none place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-fg disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:w-10";
 
-const SECTIONS: Array<{ title: string; desc: string; href: string; label: string }> = [
-	{ title: "devOS docs (official)", desc: "Canonical devOS documentation landing in the repository.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/devos/index.md", label: "docs/devos/index.md" },
-	{ title: "Getting started", desc: "Quick start, screenshots, dev commands, and project overview.", href: "https://github.com/dev1lsconf/devos#readme", label: "README" },
-	{ title: "Deployment", desc: "GitHub Pages/Vercel/self-host, VITE_BASE, COOP/COEP, env overrides.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/DEPLOYMENT.md", label: "DEPLOYMENT.md" },
-	{ title: "Branding boundary", desc: "devOS product identity vs upstream unkernel compatibility/attribution.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/devos-branding.md", label: "devos-branding.md" },
-	{ title: "Roadmap & project", desc: "Priorities, backlog, and issue candidates.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/ROADMAP.md", label: "ROADMAP.md" },
-	{ title: "Wiki / internal docs", desc: "Additional project notes in the docs/wiki and docs/project folders.", href: "https://github.com/dev1lsconf/devos/tree/main/docs", label: "docs/" },
-	{ title: "Upstream engine reference", desc: "Low-level unkernel/SDK/kernel internals and compatibility reference.", href: "https://docs.unkernel.dev/", label: "docs.unkernel.dev" },
-];
+const GITHUB_DOCS = "https://github.com/dev1lsconf/devos/blob/main/";
 
 export function Docs({ id }: { id: string }) {
 	const focused = useWm((s) => s.focused === id);
 	const root = useRef<HTMLDivElement>(null);
 	const pressed = useRef(0);
+	const [pageId, setPageId] = useState(DEFAULT_DOC);
+	const page = DOC_BY_ID.get(pageId) ?? DOC_BY_ID.get(DEFAULT_DOC)!;
 
 	useEffect(() => {
 		const r = root.current, at = document.activeElement;
@@ -49,58 +43,35 @@ export function Docs({ id }: { id: string }) {
 					<DocsIcon size={12} />
 					<span className="truncate">devOS docs</span>
 				</span>
-				<a id={`${id}-tab`} href={DOCS_URL} target="_blank" rel="noopener" className={tool} title="Open official docs in a new tab" aria-label="Open the docs in a new tab"><ExternalIcon /></a>
+				<a id={`${id}-tab`} href={GITHUB_DOCS + page.file} target="_blank" rel="noopener" className={tool} title="Open this page on GitHub" aria-label="Open this page on GitHub"><ExternalIcon /></a>
 			</div>
-			<div className="min-h-0 flex-1 overflow-auto p-4 sm:p-6">
-				<div className="mx-auto max-w-4xl">
-					<div className="rounded-2xl border border-line bg-surface/35 p-5">
-						<p className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">Official documentation</p>
-						<h2 className="mt-2 text-[22px] font-semibold text-fg">devOS Docs</h2>
-						<p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-muted">
-							devOS is a browser-first Linux desktop: real Linux in WebAssembly with a hackable desktop UX. These are the canonical project docs; external links open in a new tab to avoid COEP/embed issues.
-						</p>
-						<div className="mt-4 flex flex-wrap gap-2">
-							<a href={DOCS_URL} target="_blank" rel="noopener" className="btn btn-sm">Open README</a>
-							<a href="https://github.com/dev1lsconf/devos" target="_blank" rel="noopener" className="btn btn-sm">Repository</a>
-							<a href="https://dev1lsconf.github.io/devos/" target="_blank" rel="noopener" className="btn btn-sm">Live devOS</a>
+			<div className="flex min-h-0 flex-1">
+				<nav className="hidden w-52 flex-none overflow-auto border-r border-line bg-surface/20 p-2 sm:block" aria-label="Documentation pages">
+					{DOC_PAGES.map((p) => (
+						<button key={p.id} type="button" onClick={() => setPageId(p.id)}
+							className={`w-full rounded-md px-2.5 py-1.5 text-left text-[12px] transition-colors ${p.id === pageId ? "bg-bg/70 text-fg" : "text-muted hover:bg-bg/40 hover:text-fg"}`}>
+							{p.title}
+						</button>
+					))}
+					<div className="mt-3 border-t border-line pt-3">
+						<a href="https://docs.unkernel.dev/" target="_blank" rel="noopener" className="block rounded-md px-2.5 py-1.5 text-[12px] text-faint hover:bg-bg/40 hover:text-fg">Upstream engine ref ↗</a>
+					</div>
+				</nav>
+				<div className="min-h-0 flex-1 overflow-auto p-4 sm:p-6">
+					<div className="mx-auto max-w-3xl">
+						<div className="mb-4 flex flex-wrap items-center gap-2 sm:hidden">
+							<label className="text-[12px] text-faint" htmlFor={`${id}-page`}>Page</label>
+							<select id={`${id}-page`} value={pageId} onChange={(e) => setPageId(e.currentTarget.value)} className="rounded-md border border-line bg-bg px-2 py-1 text-[12px] text-fg">
+								{DOC_PAGES.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+							</select>
 						</div>
-					</div>
-
-					<div className="mt-4 grid gap-3 lg:grid-cols-[1.2fr_1fr]">
-						<section className="rounded-xl border border-line bg-surface/20 p-4">
-							<h3 className="text-[13px] font-medium text-fg">Quick start</h3>
-							<pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-bg/60 p-3 font-mono text-[12px] leading-relaxed text-muted"><code>{`pnpm install
-pnpm dev:web
-
-# checks
-pnpm typecheck:web
-pnpm build:web`}</code></pre>
-							<p className="mt-3 text-[12px] leading-relaxed text-muted">
-								For GitHub Pages project deploys, set <code className="rounded bg-bg px-1 py-0.5 text-fg">VITE_BASE=/devos/</code>. For Vercel/root domains, use <code className="rounded bg-bg px-1 py-0.5 text-fg">VITE_BASE=/</code>.
-							</p>
-						</section>
-
-						<section className="rounded-xl border border-line bg-surface/20 p-4">
-							<h3 className="text-[13px] font-medium text-fg">Common runtime notes</h3>
-							<ul className="mt-3 space-y-2 text-[12px] leading-relaxed text-muted">
-								<li><span className="text-fg">COOP/COEP:</span> required for full cross-origin isolated/Wasm capabilities.</li>
-								<li><span className="text-fg">Docs window:</span> rendered in-app to avoid COEP iframe failures in Firefox/Zen.</li>
-								<li><span className="text-fg">Official source:</span> GitHub docs/README are canonical until a dedicated docs site is published.</li>
-							</ul>
-						</section>
-					</div>
-
-					<div className="mt-4 grid gap-3 sm:grid-cols-2">
-						{SECTIONS.map((s) => (
-							<a key={s.href} href={s.href} target="_blank" rel="noopener" className="group rounded-xl border border-line bg-surface/20 p-4 transition-colors hover:bg-surface/35 hover:border-line-strong">
-								<div className="flex items-start justify-between gap-3">
-									<h3 className="text-[13px] font-medium text-fg">{s.title}</h3>
-									<span className="text-faint group-hover:text-muted"><ExternalIcon size={13} /></span>
-								</div>
-								<p className="mt-1 text-[12px] leading-relaxed text-muted">{s.desc}</p>
-								<p className="mt-3 font-mono text-[11px] text-faint">{s.label}</p>
-							</a>
-						))}
+						<DocMarkdown md={page.md} />
+						<div className="mt-8 border-t border-line pt-4 text-[12px] text-faint">
+							<span>Source: </span>
+							<a href={GITHUB_DOCS + page.file} target="_blank" rel="noopener" className="text-muted underline decoration-line-strong underline-offset-2 hover:text-fg">{page.file}</a>
+							<span className="mx-2">·</span>
+							<a href={DOCS_URL} target="_blank" rel="noopener" className="text-muted underline decoration-line-strong underline-offset-2 hover:text-fg">Canonical docs URL</a>
+						</div>
 					</div>
 				</div>
 			</div>
