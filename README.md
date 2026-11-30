@@ -34,6 +34,12 @@ pnpm build:web
 
 Live: **https://dev1lsconf.github.io/devos/**
 
+## Screenshots
+
+| Desktop | First-run onboarding | Machine settings |
+| --- | --- | --- |
+| ![devOS desktop](docs/screenshots/desktop.png) | ![devOS onboarding](docs/screenshots/onboarding.png) | ![devOS machine settings](docs/screenshots/settings-machine.png) |
+
 ## Project docs
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — roadmap and priorities
