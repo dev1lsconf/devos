@@ -181,7 +181,10 @@ export default defineConfig({
 		// there must not reload an open dev page, which would end its VM.
 		watch: { ignored: ["**/.output/**", "**/.vercel/**", "**/kernel/page/**"] },
 	},
-	build: { target: "esnext" },
+	// The three data-heavy chunks the page loads on purpose (config's distro
+	// lists, the entry, the keyboard table) pass 500 kB minified; 1024 kB keeps
+	// the warning for anything that is not one of them.
+	build: { target: "esnext", chunkSizeWarningLimit: 1024 },
 	// profile.html: the defaults profiler (src/profile.ts), and smp-probe.html:
 	// the SMP slowdown probe (src/smp-probe.ts), pages of their own. Nitro
 	// builds the client environment from index.html alone (its renderer
