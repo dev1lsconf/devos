@@ -39,25 +39,32 @@ export function AboutInfo() {
 	const commit = B.commit.slice(0, 7);
 	const distro = useStore((s) => s.distro);
 	return (
-		<div id="about" className="leading-relaxed select-text">
-			<p className="text-muted"><b className="font-semibold text-fg">devOS</b> is a browser-first Linux desktop experience. It runs a real Linux environment in WebAssembly and keeps upstream engine compatibility where it matters.</p>
-			<dl className="mt-4 grid grid-cols-[8ch_1fr] gap-x-4 gap-y-1 tabular-nums">
+		<div id="about" className="max-w-2xl leading-relaxed select-text">
+			<div className="rounded-xl border border-line bg-surface/30 p-4">
+				<p className="text-[14px] text-muted"><b className="font-semibold text-fg">devOS</b> is a browser-first Linux desktop. It runs real Linux in WebAssembly with a hackable desktop UX, while keeping upstream engine compatibility and attribution where required.</p>
+				<div className="mt-3 flex flex-wrap gap-2">
+					<button type="button" className="btn btn-sm" onClick={() => KW.ui?.openOnboarding()}>Show welcome</button>
+					<a href={REPO} target="_blank" rel="noopener" className="btn btn-sm">Repository</a>
+				</div>
+			</div>
+
+			<dl className="mt-4 grid gap-x-4 gap-y-2 rounded-xl border border-line bg-surface/20 p-4 text-[12px] sm:grid-cols-[8ch_1fr]">
 				<Row k="source"><A href={REPO}>github.com/dev1lsconf/devos</A></Row>
 				<Row k="engine">Powered by <A href={UPSTREAM_REPO}>unkernel</A> <span className="text-faint">(Linux {B.linux || "?"})</span></Row>
 				<Row k="distro">{distro ? <>{distro.image || distro.name}<span className="text-faint">, {distro.url}</span></> : "none (base shell)"}</Row>
 				<Row k="build">{commit ? <A href={`${REPO}/commit/${B.commit}`}>{commit}</A> : "dev"}{B.date && <span className="text-faint">, {day(B.date)}</span>}{B.kernel && <span className="text-faint"> · {B.kernel === "local" ? "local kernel" : B.kernel}</span>}</Row>
 			</dl>
-			<p className="mt-4 text-[12px] text-muted">
-				devOS builds on open-source foundations: <A href="https://kernel.org/">Linux</A>, <A href={UPSTREAM_REPO}>unkernel</A>,{" "}
+
+			<p className="mt-4 text-[12px] leading-relaxed text-muted">
+				Open-source foundations: <A href="https://kernel.org/">Linux</A>, <A href={UPSTREAM_REPO}>unkernel</A>,{" "}
 				<A href="https://gitlab.freedesktop.org/virgl/virglrenderer">virglrenderer</A>, <A href="https://mesa3d.org/">Mesa</A>,{" "}
 				<A href="https://emscripten.org/">Emscripten</A>, <A href="https://github.com/pithings/wland">wland</A>,{" "}
-				<A href="https://wterm.dev/">wterm</A>, <A href="https://alpinelinux.org/">Alpine</A> and <A href="https://www.debian.org/">Debian</A>.
+				<A href="https://wterm.dev/">wterm</A>, <A href="https://alpinelinux.org/">Alpine</A>, <A href="https://www.debian.org/">Debian</A>.
 			</p>
-			<p className="mt-5 border-t border-line pt-3 text-[12px] text-muted">
-				devOS fork maintained by <A href="https://github.com/dev1lsconf">dev1lsconf</A>. Upstream engine created by <A href="https://x.com/_pi0_">Pooya Parsa</A> (<A href="https://github.com/pi0">pi0</A>).{" "}
+			<p className="mt-4 border-t border-line pt-3 text-[12px] text-muted">
+				Maintained by <A href="https://github.com/dev1lsconf">dev1lsconf</A>. Upstream engine by <A href="https://github.com/pi0">Pooya Parsa</A>.{" "}
 				<span className="text-faint">· <A href={`${REPO}/blob/main/docs/devos-branding.md`}>branding boundary</A> · <A href="/licenses.md">licenses</A></span>
 			</p>
-			<button type="button" className="btn btn-sm mt-4" onClick={() => KW.ui?.openOnboarding()}>Show welcome</button>
 		</div>
 	);
 }
