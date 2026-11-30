@@ -6,12 +6,10 @@
 // - Wallpaper: thumbnails of Random (the default: the photo shown, with a
 //   shuffle glyph; while it is the wallpaper, Next rolls again and Keep pins
 //   the photo), the built-in default (the gradient and the mark) and the CSS
-//   presets; then Photos, Lorem Picsum's: the curated ones and More (another
-//   page of its list), whose thumbnails load once this section has been
-//   shown. The credit of the photo shown, and one line on where photos come
-//   from and when the page contacts that service. A click applies a
-//   wallpaper; a photo shows a spinner until it has loaded, and a quiet line
-//   if it did not.
+//   presets; then Photos from Jeffrey Kam's Unsplash profile (@jeffreykam),
+//   with More loading more from that profile. The credit of the photo shown,
+//   and a note on where photos come from. A click applies a wallpaper; a
+//   photo shows a spinner until it has loaded, and a quiet line if it did not.
 // - Photo (while the wallpaper is Random or a photo): Dim and Blur.
 // - Console: "Hide the console after boot" (autohide.ts; prefs.ts
 //   kw.hideConsole, default on).
@@ -97,7 +95,7 @@ function Builtins() {
 	);
 }
 
-/** A Picsum thumbnail (CORS, so it loads in the cross-origin isolated page; no referrer). */
+/** An Unsplash thumbnail (CORS, no referrer). */
 function Thumb({ photo }: { photo: Photo }) {
 	const [failed, setFailed] = useState(false);
 	return failed ? <span className="absolute inset-0 bg-hover" />
@@ -132,9 +130,9 @@ function Photos() {
 			)}
 			{error && <p role="status" className="mt-2.5 font-sans text-[12px] text-warn">{error}</p>}
 			<p className="mt-2.5 font-sans text-[12px] text-faint">
-				{credit && remote && <>Photo by <Ext href={photoLink(credit)}>{credit.author}</Ext> on Unsplash. </>}
-				Photos come from <Ext href="https://picsum.photos/">Lorem Picsum</Ext>
-				{remote ? ", which this page contacts on every load; Default and the presets make no request." : ", contacted only while this section is open."}
+				{credit && remote && <>Photo by <Ext href={photoLink(credit)}>{credit.author}</Ext> on <Ext href="https://unsplash.com/@jeffreykam">Unsplash (@jeffreykam)</Ext>. </>}
+				Default wallpapers are curated from <Ext href="https://unsplash.com/@jeffreykam">Jeffrey Kam on Unsplash</Ext>
+				{remote ? "; this page contacts Unsplash when loading photos." : "; Default and presets make no external photo request."}
 			</p>
 		</>
 	);

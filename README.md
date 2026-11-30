@@ -136,16 +136,15 @@ overlayfs, behaves as it does on a server, because it runs the same code.
 
 ## 🌐 Try it in the browser
 
-Open **[unkernel.dev](https://unkernel.dev/)**. A desktop appears after a
+Open **[devOS on GitHub Pages](https://dev1lsconf.github.io/devos/)**. A desktop appears after a
 download of about 10 MB, with a shell in its Terminal window. Your changes
 are saved in the browser. The Dock opens the apps (so do ⌘K on a Mac and
 Ctrl-Shift-O elsewhere); Settings has the options and export or reset for
 your disk, System the diagnostics. Ctrl-A n (⌘J n on a Mac) or `+` on
 a Terminal window's tabs opens another terminal with its own shell, up to
 9; Ctrl-A (⌘J) and a digit switches, and Ctrl-A ? lists every shortcut. The
-wallpaper is a random photo from [Lorem Picsum](https://picsum.photos/)
-by default, so the page fetches one from picsum.photos on every load;
-the built-in wallpaper or a preset (Settings > Desktop) stops that.
+default wallpapers are curated from [Jeffrey Kam on Unsplash](https://unsplash.com/@jeffreykam);
+built-in presets and solid wallpapers make no external photo request.
 
 The page takes a few URL parameters:
 
