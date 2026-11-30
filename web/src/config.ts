@@ -620,6 +620,44 @@ export function smpBlocker(): string | null {
  */
 export const SUGGESTED_CPUS = { desktop: 4, firefox: 2, mobile: 2 };
 
+/** Boot presets map to existing config params (Settings/UI), applied before reboot. */
+export type BootPresetId = "dev" | "media" | "safe" | "minimal";
+
+export interface BootPreset {
+	id: BootPresetId;
+	label: string;
+	desc: string;
+	/** Values as options/settings names; only keys present are changed. */
+	patch: Partial<Record<string, string>>;
+}
+
+export const BOOT_PRESETS: readonly BootPreset[] = [
+	{
+		id: "dev",
+		label: "Dev",
+		desc: "Debian with display, GL/Vulkan, sound, mic, camera and data disk for coding and tools.",
+		patch: { distro: "debian", display: "on", sound: "on", mic: "on", cam: "on", gl: "on", vk: "on", data: "on", root: "overlay", verbose: "clear" },
+	},
+	{
+		id: "media",
+		label: "Media",
+		desc: "Debian focused on graphics and audio: display, GL/Vulkan, sound and camera on.",
+		patch: { distro: "debian", display: "on", sound: "on", mic: "off", cam: "on", gl: "on", vk: "on", data: "on", root: "overlay", verbose: "clear" },
+	},
+	{
+		id: "safe",
+		label: "Safe",
+		desc: "Boot the plain image root without overlay changes; keeps /data mounted for repair.",
+		patch: { root: "safe", verbose: "keep" },
+	},
+	{
+		id: "minimal",
+		label: "Minimal",
+		desc: "Base shell, no distro image, no display/sound/camera/mic/GL/Vulkan; smallest runtime surface.",
+		patch: { distro: "none", display: "off", sound: "off", mic: "off", cam: "off", gl: "off", vk: "off", data: "off", verbose: "clear" },
+	},
+];
+
 /** JavaScriptCore: Safari, and every browser on iOS (CriOS and FxiOS are WebKit too, without "Chrome/"). */
 export function webkitEngine(ua = navigator.userAgent): boolean {
 	return /AppleWebKit\//.test(ua) && !/Chrome\/|Chromium\//.test(ua);

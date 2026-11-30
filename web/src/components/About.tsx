@@ -7,6 +7,7 @@
 // (ControlCenter.tsx) and the prefix, a (keys.ts), open (openAbout()).
 import type { ReactNode } from "react";
 import { openSection } from "../sysapps.ts";
+import { KW } from "../kw.ts";
 import { REPO, UPSTREAM_REPO } from "../config.ts";
 import { useStore } from "../store.ts";
 /* (unused icon import removed) */
@@ -56,6 +57,7 @@ export function AboutInfo() {
 				devOS fork maintained by <A href="https://github.com/dev1lsconf">dev1lsconf</A>. Upstream engine created by <A href="https://x.com/_pi0_">Pooya Parsa</A> (<A href="https://github.com/pi0">pi0</A>).{" "}
 				<span className="text-faint">· <A href={`${REPO}/blob/main/docs/devos-branding.md`}>branding boundary</A> · <A href="/licenses.md">licenses</A></span>
 			</p>
+			<button type="button" className="btn btn-sm mt-4" onClick={() => KW.ui?.openOnboarding()}>Show welcome</button>
 		</div>
 	);
 }

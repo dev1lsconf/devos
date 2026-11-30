@@ -49,6 +49,7 @@ import { Keyboard } from "./KeysHud.tsx";
 import { DesktopSettings } from "./DesktopSettings.tsx";
 import { BluetoothIcon, DiskIcon, DisplayIcon, KeysIcon, LayersIcon, MemIcon, PauseIcon, PlugIcon, PreviewIcon, Triangle, UsbIcon, WallpaperIcon } from "./icons.tsx";
 import { DisplayOptions, DistroOptions, FontSize, MachineOptions, NetworkOptions, SessionOptions, StorageOptions, TermGlass, TermTheme } from "./Options.tsx";
+import { BOOT_PRESETS } from "../config.ts";
 import { TailscaleSettings } from "./TailscaleSettings.tsx";
 
 const SECTIONS: SectionDef[] = [
@@ -94,7 +95,7 @@ export function Settings() {
 	const names = SECTIONS.filter((s) => dirty.has(s.id)).map((s) => s.name).join(", ");
 	return (
 		<AppShell app="settings" label="Settings" sections={sections}
-			render={(id) => id === "boot" ? <MachineOptions />
+			render={(id) => id === "boot" ? <><BootPresets /><H3>Machine</H3><MachineOptions /></>
 				: id === "distro" ? <DistroOptions />
 				: id === "storage" ? <Storage />
 				: id === "network" ? <Network />
@@ -117,6 +118,24 @@ export function Settings() {
 				<button id="reboot" type="button" className={`btn btn-sm max-sm:flex-1 ${changed ? "btn-primary" : ""}`} onClick={() => ui.reboot()}>{changed ? "Reboot to apply" : "Reboot"}</button>
 			</>}
 		/>
+	);
+}
+
+function BootPresets() {
+	const ui = KW.ui!;
+	return (
+		<div className="mb-4">
+			<p className="mb-2 text-[12px] text-muted">Apply a preset to fill common settings, then reboot when ready.</p>
+			<div className="grid gap-2 sm:grid-cols-2">
+				{BOOT_PRESETS.map((p) => (
+					<button key={p.id} type="button" className="btn btn-sm h-auto flex-col items-start gap-0.5 py-2 text-left"
+						onClick={() => ui.applyBootPreset(p.id)} title={p.desc}>
+						<span className="text-fg">{p.label}</span>
+						<span className="text-[11px] font-normal text-faint">{p.desc}</span>
+					</button>
+				))}
+			</div>
+		</div>
 	);
 }
 

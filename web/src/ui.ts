@@ -8,7 +8,7 @@
 // The system apps' windows (Settings, System) are sysapps.ts's.
 import { flushSync } from "react-dom";
 import { RESUME_AUTO, RESUME_BY_HAND, RESUME_FRESH, allowLeave, resumeAskedFor, resumeRequestKind, type ResumeRequest } from "./autosuspend.ts";
-import { DATA_SIZE_DEFAULT, DEFAULT_CMDLINE, DEFAULT_DISTRO, SETTING_NAMES, glDefault, saveSettings, type Config } from "./config.ts";
+import { BOOT_PRESETS, DATA_SIZE_DEFAULT, DEFAULT_CMDLINE, DEFAULT_DISTRO, SETTING_NAMES, glDefault, saveSettings, type BootPresetId, type Config } from "./config.ts";
 import { KW, type KWError } from "./kw.ts";
 import { store } from "./prefs.ts";
 import { initStore, isRunning, isUp, phase, type Ask, type PadLayout, type CheckResult, type Options, type Phase, type State, type SuspendStep, type UiState } from "./store.ts";
@@ -183,6 +183,7 @@ export function createUi(cfg: Config) {
 			controls: store("padHidden") !== "1" },
 		wayland: { available: false, attached: false, windows: [] },
 		launcher: false,
+		onboarding: !store("onboardingSeen"),
 		options,
 		tailscale: initialView(cfg),
 	} satisfies UiState);
@@ -524,6 +525,21 @@ export function createUi(cfg: Config) {
 		/** Reload the page with the Options as chosen, like the Reboot button. */
 		reboot,
 		setOption<K extends keyof Options>(k: K, v: Options[K]) { $.set((s) => ({ options: { ...s.options, [k]: v } })); },
+		applyBootPreset(id: BootPresetId) {
+			const preset = BOOT_PRESETS.find((p) => p.id === id);
+			if (!preset) return;
+			$.set((s) => {
+				const next = { ...s.options };
+				for (const [k, v] of Object.entries(preset.patch)) if (v !== undefined) (next as Record<string, string>)[k] = v;
+				return { options: next };
+			});
+			ui.toast(`${preset.label} preset selected. Reboot to apply.`);
+		},
+		openOnboarding() { $.set({ onboarding: true }); },
+		closeOnboarding(seen = true) {
+			if (seen) store("onboardingSeen", "1");
+			$.set({ onboarding: false });
+		},
 
 		/** Turn the next typed character into its control code when the key bar's Ctrl is armed. */
 		applyCtrl(d: string): string {

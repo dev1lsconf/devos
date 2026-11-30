@@ -12,6 +12,8 @@ import { inSurface, isField } from "../focus.ts";
 import { KW } from "../kw.ts";
 import { useStore } from "../store.ts";
 import { fmtMiB } from "../format.ts";
+import { BOOT_PRESETS } from "../config.ts";
+import { openSection } from "../sysapps.ts";
 import { Alert, AlertButton, AlertContent, Dialog } from "./Dialog.tsx";
 import { Mark } from "./icons.tsx";
 
@@ -153,5 +155,48 @@ export function Confirm() {
 		<Alert id="confirm" open={!!ask} seq={ask?.id} icon={ask?.icon} title={ask?.title ?? ""} msg={ask?.msg} detail={ask?.url}
 			ok={ask?.ok ?? "OK"} cancel={ask?.cancel} danger={ask?.danger} untrusted={ask?.untrusted} yesNo={!ask?.required} required={ask?.required}
 			onAnswer={(ok) => { if (ask) ui.answer(ok, ask.id); }} />
+	);
+}
+
+/** First-run onboarding: what devOS is, /data, export/reset, shortcuts, and boot presets. */
+export function Onboarding() {
+	const open = useStore((s) => s.onboarding);
+	const ui = KW.ui!;
+	const close = () => ui.closeOnboarding(true);
+	const pickPreset = (id: "dev" | "media" | "safe" | "minimal") => {
+		ui.applyBootPreset(id);
+		ui.closeOnboarding(true);
+	};
+	return (
+		<Dialog id="onboarding" open={open} onCancel={close} size="sheet" labelledBy="onboarding-title" describedBy="onboarding-msg">
+			{open && (
+				<AlertContent id="onboarding" icon="mark" title="Welcome to devOS" msg="A browser-first Linux desktop: real Linux, persistent /data, and upstream engine compatibility."
+					actions={<AlertButton id="onboarding-close" kind="primary" onClick={close}>Start</AlertButton>}>
+					<div className="mt-3 space-y-3 text-left text-[12.5px] text-muted">
+						<section>
+							<h3 className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">What to know</h3>
+							<ul className="list-disc space-y-1 pl-4">
+								<li><span className="text-fg">/data</span> keeps your files and root overlay changes in this browser profile.</li>
+								<li>Use <button type="button" className="underline decoration-line hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("storage"); }}>Settings → Storage</button> to Export, Import, Reset, or enter Safe mode.</li>
+								<li>Shortcuts: <span className="text-fg">Ctrl-A</span>/<span className="text-fg">⌘J</span> prefix, then a key. Open <button type="button" className="underline decoration-line hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("keys"); }}>Keyboard</button> for the full list.</li>
+							</ul>
+						</section>
+						<section>
+							<h3 className="mb-1 text-[11px] font-semibold tracking-wide text-faint uppercase">Boot presets</h3>
+							<p className="mb-2 text-faint">Pick a preset to prefill settings; reboot to apply.</p>
+							<div className="grid gap-2 sm:grid-cols-2">
+								{BOOT_PRESETS.map((p) => (
+									<button key={p.id} type="button" className="btn btn-sm h-auto flex-col items-start gap-0.5 py-2 text-left"
+										onClick={() => pickPreset(p.id)} title={p.desc}>
+										<span className="text-fg">{p.label}</span>
+										<span className="text-[11px] font-normal text-faint">{p.desc}</span>
+									</button>
+								))}
+							</div>
+						</section>
+					</div>
+				</AlertContent>
+			)}
+		</Dialog>
 	);
 }

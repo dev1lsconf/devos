@@ -192,6 +192,8 @@ export interface UiState {
 	wayland: WaylandState;
 	/** The app launcher (components/Launcher.tsx) covers the page. */
 	launcher: boolean;
+	/** First-run onboarding (components/Overlays.tsx); shown once per browser profile. */
+	onboarding: boolean;
 	/** The Options as chosen (components/Options.tsx), read by nextSettings(). */
 	options: Options;
 	/** The guest's Tailscale node (tailscale.ts), shown in Settings, Network. */
