@@ -1,47 +1,45 @@
 # devOS
 
-**devOS** is a browser-first Linux desktop experience powered by **[unkernel](https://github.com/pithings/unkernel)**: a real Linux kernel compiled to WebAssembly, running unmodified aarch64 user space in the browser.
+**devOS** is a browser-first Linux desktop experience: a real Linux environment running in your browser, presented as a personal, hackable desktop OS project.
 
-> This repository is a devOS fork/personalization of unkernel. The goal is to evolve the product UX and identity as devOS while preserving upstream engine compatibility and giving clear attribution.
+Built and maintained by [dev1lsconf](https://github.com/dev1lsconf), devOS focuses on product UX, identity, and workflow on top of a WebAssembly Linux engine. It keeps compatibility with the [unkernel](https://github.com/pithings/unkernel) engine where needed, with clear upstream attribution.
 
 <p align="center">
-  <a href="https://github.com/dev1lsconf/devos"><b>devOS repo</b></a> ·
-  <a href="https://unkernel.dev/"><b>Upstream demo</b></a> ·
-  <a href="https://docs.unkernel.dev/"><b>Upstream docs</b></a> ·
+  <a href="https://dev1lsconf.github.io/devos/"><b>Live devOS</b></a> ·
+  <a href="https://github.com/dev1lsconf/devos"><b>Repository</b></a> ·
+  <a href="docs/ROADMAP.md"><b>Roadmap</b></a> ·
   <a href="docs/devos-branding.md"><b>Branding boundary</b></a>
 </p>
 
-## What devOS changes
+## What makes devOS different
 
-- **devOS identity**: web UI branding, metadata, product copy, and fork-specific docs.
-- **Compatibility-first**: keeps upstream technical contracts where renaming would break runtime/build behavior (`unkernel.wasm`, `virtual:unkernel-kernel`, `kw.*` storage keys, host import namespaces, kernel ABI flow).
-- **Attribution**: devOS is based on unkernel; upstream licenses/notices remain intact.
+- **devOS-first identity**: product name, UI copy, docs, roadmap, and project direction are centered on devOS.
+- **Browser desktop UX**: the web experience is treated as the product, not just a demo page.
+- **Compatibility with attribution**: devOS uses unkernel engine capabilities for Linux/WASM execution, while keeping upstream credit and required technical compatibility.
+- **Fork evolution**: this repo is the place to experiment with devOS-specific features, onboarding, presets, and integrations.
 
-## Quick start (web)
+## Quick start (devOS web)
 
 ```sh
-./setup.sh                  # prerequisites + toolchain/kernel/build checks
 pnpm install
-pnpm dev:web                # or: pnpm -C web dev
+pnpm dev:web
+# build/check
 pnpm typecheck:web
 pnpm build:web
 ```
 
-For kernel/guest engine work, follow the upstream-oriented guides in `AGENTS.md`, `kernel/README.md`, and `guest/README.md`.
+Live deployment: **https://dev1lsconf.github.io/devos/**
 
-## Branding boundary
+## devOS docs and project
 
-See [`docs/devos-branding.md`](docs/devos-branding.md) for the explicit rule: what is renamed as devOS (visible/product) vs what stays unkernel/kw for compatibility (technical/runtime/build contracts).
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — devOS roadmap
+- [`docs/devos-branding.md`](docs/devos-branding.md) — branding/compatibility boundary
+- [`docs/wiki/`](docs/wiki/) — wiki-ready docs content
+- [`docs/project/`](docs/project/) — project/issue templates for GitHub planning
 
-## Upstream unkernel
+## Engine attribution
 
-devOS builds on unkernel's core capabilities:
-
-- Real Linux kernel compiled to WebAssembly with MMU behavior
-- Unmodified aarch64 Linux user space via kwemu
-- Browser/Node SDK, persistent data disk, networking, display/sound/input devices
-
-For the full upstream technical description, benchmarks, and SDK details, see the upstream project: [pithings/unkernel](https://github.com/pithings/unkernel) and [docs.unkernel.dev](https://docs.unkernel.dev/).
+devOS runs on top of the unkernel engine for WebAssembly Linux execution. Upstream engine docs and technical deep-dives live at [pithings/unkernel](https://github.com/pithings/unkernel) and [docs.unkernel.dev](https://docs.unkernel.dev/). Technical compatibility identifiers may remain upstream where required by runtime/build contracts.
 
 <p align="center">
   <img alt="Linux programs run on kwemu, an aarch64 CPU linked into the Linux kernel, built together into unkernel.wasm, which talks to the JavaScript SDK" src="assets/architecture.svg" width="760">
