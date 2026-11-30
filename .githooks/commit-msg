@@ -1,0 +1,13 @@
+#!/bin/sh
+# Remove agent signature/trailer lines from commit messages.
+file="$1"
+tmp="$(mktemp)"
+# Strip common agent signatures/trailers.
+sed -E \
+  -e '/^[[:space:]]*Generated with Command Code[[:space:]]*$/d' \
+  -e '/^[[:space:]]*Co-authored-by:[[:space:]]*Command Code <noreply@commandcode\.ai>[[:space:]]*$/Id' \
+  -e '/^[[:space:]]*Co-authored-by:[[:space:]]*CommandCodeBot <noreply@commandcode\.ai>[[:space:]]*$/Id' \
+  "$file" > "$tmp"
+# Collapse trailing blank lines left behind.
+awk 'NF{blank=0} !NF{blank++; if(blank>1) next} {print}' "$tmp" > "$file"
+rm -f "$tmp"
