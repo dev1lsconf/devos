@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The Docs window (components/Docs.tsx is its body): upstream unkernel
+// The Docs window (components/Docs.tsx is its body): engine reference
 // documentation, DOCS_URL, in an iframe in a desktop window (wm.ts), a
 // singleton like Settings. Opened from its launcher app
 // (apps/system/docs.ts), which is pinned in the Dock by default (pins.ts).
