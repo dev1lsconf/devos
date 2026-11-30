@@ -21,7 +21,9 @@
 #                           kwcmd, kwhotplug (guest/src/) and vtest-bridge
 #                           (gl/bridge/vtest-bridge.c, stream link only, the
 #                           guest GL forwarder that the SDK's `gl` option
-#                           starts) as one program), usr/sbin/kw-overlay,
+#                           starts) as one program), usr/bin/neofetch (devOS's
+#                           neofetch: fastfetch when the image has it, else its
+#                           own report), usr/sbin/kw-overlay,
 #                           usr/lib/kw/ (rc, welcome, net, udhcpc, shutdown,
 #                           data-stop: the runtime a distro's init calls; shrc: the kw-*.sh profile files for
 #                           interactive shells that are not login shells;
@@ -129,6 +131,7 @@ done
 "${cc_guest[@]}" -o "$layer/usr/bin/kwbox" "$guest/src/kwbox.c" "${objs[@]}" "$obj/vtest-bridge.o"
 rm -rf "$obj"
 ln -s /kw/layer/usr/bin/kwbox "$stage/usr/bin/kwbox"   # for the base shell
+ln -s /kw/layer/usr/bin/neofetch "$stage/usr/bin/neofetch"   # the same without a distro
 ln -s ../../bin/kwbox "$layer/usr/lib/kw/kwwasi"
 install_tree "$src/rootfs" "$layer"
 # Guest Vulkan's ICD (vk/icd/build.sh, .agents/vk.md): the Vulkan loader's

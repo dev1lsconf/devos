@@ -1,5 +1,11 @@
 #!/bin/sh
-# devOS: neofetch-compatible command. Uses fastfetch when installed, else prints basic system info.
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
+
+# devOS's neofetch: fastfetch when the image has it (the Debian image bakes
+# it, DEBIAN_PACKAGES), else this report of the machine's own basics.
+# guest/base/build.sh installs it in the kw layer, where every distro root
+# sees it, and in the base root for the shell without one.
 if command -v fastfetch >/dev/null 2>&1; then
 	exec fastfetch "$@"
 fi
