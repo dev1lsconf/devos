@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The top bar (#topbar), macOS's menu bar: a thin strip across the top of
-// the page (style.css: --tb-h, over the top safe area), with no background
-// over the wallpaper, nearly opaque while a maximized window is shown (wm.ts
-// dockHides(): data-dark) and in compact mode. The workspace (#workspace, Workspace.tsx) starts below
-// it (--tb-space). Left to right:
+// The top bar (#topbar), as waybar draws it: a thin solid strip across the
+// top of the page (style.css: --tb-h, over the top safe area, opaque with a
+// hairline under it over any wallpaper). The workspace (#workspace,
+// Workspace.tsx) starts below it (--tb-space). Left to right:
 // - the current app, one control (what macOS's Apple menu has is in the
 //   Control Center): its icon (AppIcon: its Dock tile's icon, wm.ts meta,
 //   on its colours when it has them), then the focused window's app, its
@@ -19,7 +18,7 @@
 //   then Minimize, Maximize or Restore Size, Tile Left, Tile Right, Close
 //   Window). Until the boot is over this slot is the boot indicator
 //   (BootIndicator.tsx: #tb-boot, the progress ring and the step);
-// - on the right, macOS-style status items, the applets (applets/: each an
+// - on the right, status items, the applets (applets/: each an
 //   item in the bar and its own panel; Applet.tsx has what they share), then
 //   the Control Center. Left to right: Errors with their count (#tb-errors,
 //   key e) only while there are any; CPU (#tb-cpu, applets/Cpu.tsx), Memory

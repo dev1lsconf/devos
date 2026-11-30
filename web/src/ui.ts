@@ -64,7 +64,7 @@ const SUSPEND_TOAST_MS = 20000;
 
 const padLayout = (v: string | null): PadLayout => (v === "keys" ? v : "gamepad");
 const themePref = (v: string | null): UiState["theme"] => (v === "dark" || v === "light" || v === "hacker" ? v : "auto");
-const termGlassPref = (v: string | null): UiState["termGlass"] => (v === "off" ? v : "on");
+const termGlassPref = (v: string | null): UiState["termGlass"] => (v === "on" ? "on" : "off");
 
 interface BrowserInfo { name: string; v: number; ios?: boolean }
 

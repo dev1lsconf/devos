@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The Dock, macOS style: a pill of glass centered at the bottom (#dock is its
-// strip, which the workspace ends above; the material is style.css's
-// .glass, its menus' too), whose tiles magnify under a mouse (useMagnify).
+// The Dock, as a Linux desktop's taskbar: a solid strip across the bottom
+// edge (#dock, which the workspace ends above; the material is style.css's
+// .glass, its menus' too), tiles centered on it and no magnification
+// (useMagnify only ever clears its styles now).
 // While a maximized window is shown (wm.ts dockHides()) it hides itself below
 // the page (useReveal: data-auto, data-hidden) and the workspace takes its
 // strip; the pointer at the page's bottom edge (#dock-edge) brings it back
@@ -62,7 +63,7 @@
 // pinned tile when it is kept (the installer carries its descriptor), else a
 // window tile with its icon; either has a progress bar over its face.
 // Under a mouse, or with the keyboard's focus ring, a tile shows its label
-// above it at once, as on macOS (#dock-label, useDockLabel: one for the
+// above it at once (#dock-label, useDockLabel: one for the
 // Dock): its name, then in a quieter tone its state (why it is dimmed, an
 // install's progress, minimized) and its key; tiles have no native tooltip.
 // A group's tile under a mouse has none (its stack, titled, is what shows),
@@ -121,7 +122,7 @@ import {
 } from "react";
 import { isPageApp, type App, type Group } from "../apps/types.ts";
 import { appMeta, appTab, appWindow, WAYLAND, windowApp, windowName } from "../appwindows.ts";
-import { reducedMotion, useLongPress } from "../hooks.ts";
+import { useLongPress } from "../hooks.ts";
 import { useInstalls, type Install } from "../installer.ts";
 import { KW } from "../kw.ts";
 import { launch, toggleLauncher, unavailable } from "../launcher.ts";
@@ -390,9 +391,12 @@ function keepItems(id: string): MenuEntry[] {
 
 /** Magnification: the scale of the tile under the pointer, and how far it reaches each side, in tiles. */
 const MAG_MAX = 1.3, MAG_REACH = 2.5;
-/** A mouse-like pointer (a live MediaQueryList, made once: magnifies() runs on each pointer move). */
-const FINE = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
-const magnifies = () => !!FINE?.matches && !reducedMotion() && !wm$.get().compact;
+/**
+ * The Dock is a taskbar, so nothing magnifies: tiles keep their size under
+ * the pointer (a Linux bar, not a macOS Dock). The machinery below still runs
+ * and only ever clears its styles.
+ */
+const magnifies = () => false;
 
 /**
  * macOS-style magnification, for a mouse: the tile under the pointer grows

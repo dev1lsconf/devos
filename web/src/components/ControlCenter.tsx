@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The top bar's popovers, macOS menu-bar extras: plain panels (style.css
+// The top bar's popovers, as a Linux bar draws them: flat panels (style.css
 // .popover) under the bar's right side, all on BarPopover.
 // - The Control Center (#tb-cc), opened by the bar's last item (TopBar.tsx
 //   #tb-status, two switches). Top to bottom:
@@ -73,7 +73,7 @@ function Tile({ id, label, title, icon, on, busy, onClick }: {
 }) {
 	return (
 		<button id={id} type="button" title={title} aria-label={label} aria-pressed={on} aria-busy={busy || undefined} onClick={() => { if (!busy) onClick(); }}
-			className={`flex size-8 flex-none items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/50 pointer-coarse:size-(--hit) ${
+			className={`flex size-8 flex-none items-center justify-center rounded border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/50 pointer-coarse:size-(--hit) ${
 				on ? "bg-ink/[0.22] text-fg" : "bg-ink/[0.08] text-muted hover:bg-ink/[0.14] hover:text-fg"} ${busy ? "opacity-60" : ""}`}>
 			<span aria-hidden="true" className="flex">{icon}</span>
 		</button>
@@ -163,7 +163,7 @@ export function BarPopover({ id, label, width, anchorId, kb, inside, onClose, ch
 		<div ref={box} id={id} role="dialog" aria-label={label} data-tb-pop="" onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}
 			// A press on a button keeps the focus where it is (the terminal), as the bar's own buttons do.
 			onMouseDown={(e) => { if ((e.target as Element).closest("button")) e.preventDefault(); }}
-			className="popover fixed z-(--z-menu) flex flex-col overflow-y-auto overscroll-contain rounded-xl py-1.5 font-mono select-none"
+			className="popover fixed z-(--z-menu) flex flex-col overflow-y-auto overscroll-contain rounded py-1.5 font-mono select-none"
 			style={{ ...place, maxHeight: `calc(100dvh - ${Math.round(top) + EDGE}px)` }}>
 			{children(pick)}
 		</div>,

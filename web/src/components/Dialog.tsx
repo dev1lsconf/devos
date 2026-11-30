@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The page's alerts, sheets and cards, in the manner of macOS alerts
-// (style.css .alert, .btn): a flat surface with a thin
-// even edge, a soft shadow and a 16 px radius; the devOS mark on top (with
-// a caution, error or pause badge), a semibold centred title, a smaller muted
-// message, an optional detail line (a URL, in mono), an optional body, and
-// rounded buttons side by side, stacked once their labels do not fit (the
-// default one on top). Geist Sans at 13 px; 44 px buttons on coarse pointers.
+// The page's alerts, sheets and cards, in the manner of a Linux desktop's
+// dialogs (style.css .alert, .btn): a flat surface with a thin
+// even edge, a small radius and a soft shadow; the devOS mark at the top
+// left (with a caution, error or pause badge), a semibold left-aligned
+// title, a smaller muted message, an optional detail line (a URL, in mono),
+// an optional body, and square buttons side by side, stacked once their
+// labels do not fit (the default one on top). Geist Sans at 13 px; 44 px buttons on coarse pointers.
 // - Dialog: a native modal <dialog> (the top layer, the page under it inert,
 //   focus kept in it and given back when it closes, ::backdrop a light dim):
 //   open follows the prop, pointer lock is released first (the pointer must
@@ -59,7 +59,7 @@ const BADGES: Record<Exclude<AlertIcon, "mark">, ReactNode> = {
 /** The mark, 48 px, with its badge at the bottom right. */
 export function AlertIconView({ icon, size = 48 }: { icon: AlertIcon; size?: number }) {
 	return (
-		<div aria-hidden="true" className="relative mx-auto" style={{ width: size, height: size }}>
+		<div aria-hidden="true" className="relative mr-auto" style={{ width: size, height: size }}>
 			<Mark size={size} />
 			{icon !== "mark" && (
 				<svg width={size / 2} height={size / 2} viewBox="0 0 24 24" className="absolute -right-1.5 -bottom-1.5">{BADGES[icon]}</svg>

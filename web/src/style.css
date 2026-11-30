@@ -2,11 +2,12 @@
 /* Copyright (C) 2026 Pooya Parsa <pooya@pi0.io> */
 /* The page's styles: Tailwind, with a minimal theme, dark or light, in the manner of
    Vercel's Geist (Geist Sans and Geist Mono, a gray scale on black or white, one
-   accent per state): a desktop of slightly rounded windows on a dark
-   wallpaper with a translucent Dock, lightly glassy menus and popovers
-   (.popover), macOS-like alerts, cards and toast on a flat
-   surface (.alert, components/Dialog.tsx), and rounded buttons and fields
-   (.btn, .field). wterm brings its own stylesheet (src/boot.ts); its
+   accent per state), shaped like a Linux desktop (Omarchy/Hyprland: waybar
+   and a taskbar, not a menu bar and a magnifying Dock): near-square windows
+   on a dark wallpaper, solid opaque bars and panels with hairline edges
+   (.popover), flat left-aligned dialogs, cards and toast (.alert,
+   components/Dialog.tsx), square buttons and fields (.btn, .field), and a
+   focused window outlined in the accent. wterm brings its own stylesheet (src/boot.ts); its
    colours and font are set on the terminals (#workspace .wterm) below.
    In order: the theme and the tokens (sizes, stacking, materials; then the
    platforms' and touch's values), the base, the components, then the
@@ -20,6 +21,16 @@
 @theme {
 	--font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
 	--font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+	/* Edges: near-square, as a tiling desktop draws them. Every rounded-*
+	   utility takes its radius from here, so the whole UI follows. */
+	--radius-sm: 0.1875rem;
+	--radius-md: 0.1875rem;
+	--radius-lg: 0.25rem;
+	--radius-xl: 0.25rem;
+	--radius-2xl: 0.25rem;
+	--radius-3xl: 0.375rem;
+	--radius-4xl: 0.375rem;
 
 	--color-bg: #000;
 	--color-surface: #0a0a0a;
@@ -55,15 +66,13 @@
 	/* The top bar (#topbar below): its height; the space the workspace leaves
 	   for it (none while the on-screen keyboard is up); the shadow of its text
 	   and icons; its status cluster's padding and gap; the plate under the
-	   status cluster over the wallpaper (its tint and blur). */
+	   status cluster over the wallpaper (a flat tint, no blur). */
 	--tb-h: 30px;
 	--tb-space: var(--tb-h);
-	--tb-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+	--tb-shadow: none;
 	--tb-pad: 5px;
 	--tb-gap: 2px;
-	--tb-solid: rgb(8 8 8 / 92%);
-	--tb-plate: rgb(0 0 0 / 24%);
-	--tb-plate-blur: blur(16px) saturate(1.5);
+	--tb-solid: rgb(8 8 8 / 97%);
 	/* Stacking, bottom to top. In #app (fixed, so a stacking context of its
 	   own; components/App.tsx): the wallpaper; the desktop (#desktop, its workspace #workspace) and the
 	   Dock (#dock), no z-index; the
@@ -95,36 +104,29 @@
 	--z-wl-desktop: 10000;
 	--z-win-edge: 2;
 	--z-win-wland: 3;
-	/* Glass, the material of the Dock's pill (.dock-pill::before) and the snap
-	   preview (.wm-snap): a tint (--glass-bg), the blur of what is
-	   behind (--glass-blur), an edge brighter at the top than at the bottom
-	   (--glass-border), a sheen down from the top (--glass-sheen), and the
-	   shadows, the inset ones a light top edge and a dark bottom one
-	   (--glass-shadow). */
-	--glass-bg: rgb(14 14 14 / 50%);
-	--glass-blur: blur(26px) saturate(1.8);
-	--glass-border: rgb(255 255 255 / 20%) rgb(255 255 255 / 11%) rgb(255 255 255 / 7%);
-	--glass-sheen: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 2%) 50%, rgb(255 255 255 / 0%));
-	--glass-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), inset 0 -1px 0 rgb(0 0 0 / 28%), 0 12px 36px rgb(0 0 0 / 45%), 0 2px 6px rgb(0 0 0 / 30%);
-	/* The shortcuts HUD's panel (.hud-panel below): the glass's blur under a
-	   denser flat tint, so the keys read over a busy terminal. */
-	--hud-bg: rgb(14 14 14 / 62%);
-	--hud-shadow: 0 16px 48px rgb(0 0 0 / 45%), 0 2px 8px rgb(0 0 0 / 30%);
+	/* Materials: opaque panels with a hairline edge, as a Linux desktop draws
+	   them (waybar, hyprland popups): a flat tint, no blur, no sheen, no
+	   glass. Only the shadows keep a hint of lift. */
+	--glass-bg: rgb(14 14 14 / 96%);
+	--glass-border: rgb(255 255 255 / 10%) rgb(255 255 255 / 6%) rgb(255 255 255 / 4%);
+	--glass-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 8px 24px rgb(0 0 0 / 45%);
+	/* The shortcuts HUD's panel (.hud-panel below): the same solid panel. */
+	--hud-bg: rgb(14 14 14 / 97%);
+	--hud-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 	/* Alerts, cards and the toast (.alert, .toast below): flat, no sheen and no blur. */
 	--alert-bg: #121212;
 	--alert-border: rgb(255 255 255 / 11%);
-	--alert-shadow: 0 24px 64px rgb(0 0 0 / 60%), 0 4px 14px rgb(0 0 0 / 40%);
+	--alert-shadow: 0 8px 24px rgb(0 0 0 / 55%);
 	--alert-dim: rgb(0 0 0 / 32%);
-	/* Menus and popovers (.popover below): nearly opaque glass, a tint over a
-	   blur of what is behind, a hairline edge, a soft shadow. */
-	--popover-bg: rgb(12 12 12 / 84%);
-	--popover-blur: blur(24px) saturate(1.6);
-	--popover-border: rgb(255 255 255 / 13%);
-	--popover-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 12px 36px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 35%);
-	--wm-border: #262626;
-	--wm-border-focus: #363636;
-	--wm-shadow: 0 14px 40px rgb(0 0 0 / 50%), 0 2px 6px rgb(0 0 0 / 35%);
-	--wm-shadow-focus: 0 22px 64px rgb(0 0 0 / 70%), 0 2px 8px rgb(0 0 0 / 40%);
+	/* Menus and popovers (.popover below): solid panels, a hairline edge, a soft shadow. */
+	--popover-bg: rgb(13 13 13 / 97%);
+	--popover-border: rgb(255 255 255 / 10%);
+	--popover-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+	--wm-border: #2a2a2a;
+	/* The focused window is outlined in the accent, as Hyprland outlines the active one. */
+	--wm-border-focus: var(--color-accent);
+	--wm-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+	--wm-shadow-focus: 0 10px 30px rgb(0 0 0 / 55%);
 	--wm-title-bg: #111;
 	--wm-title-bg-focus: #161616;
 	--wm-title-line: #1d1d1d;
@@ -158,25 +160,24 @@
 	--color-off: #737373;
 	--color-accent: #0068d6;
 	--color-ink: #000;
-	--tb-shadow: 0 1px 1px rgb(255 255 255 / 40%);
-	--tb-solid: rgb(250 250 250 / 92%);
-	--glass-bg: rgb(250 250 250 / 80%);
-	--glass-border: rgb(0 0 0 / 6%) rgb(0 0 0 / 11%) rgb(0 0 0 / 16%);
-	--glass-sheen: linear-gradient(rgb(255 255 255 / 40%), rgb(255 255 255 / 10%) 50%, rgb(255 255 255 / 0%));
-	--glass-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), inset 0 -1px 0 rgb(0 0 0 / 6%), 0 12px 36px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 10%);
-	--hud-bg: rgb(250 250 250 / 86%);
-	--hud-shadow: 0 16px 48px rgb(0 0 0 / 16%), 0 2px 8px rgb(0 0 0 / 10%);
+	--tb-shadow: none;
+	--tb-solid: rgb(250 250 250 / 96%);
+	--glass-bg: rgb(250 250 250 / 97%);
+	--glass-border: rgb(0 0 0 / 8%) rgb(0 0 0 / 6%) rgb(0 0 0 / 4%);
+	--glass-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+	--hud-bg: rgb(250 250 250 / 98%);
+	--hud-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 	--alert-bg: #fff;
 	--alert-border: rgb(0 0 0 / 10%);
-	--alert-shadow: 0 24px 64px rgb(0 0 0 / 18%), 0 4px 14px rgb(0 0 0 / 10%);
+	--alert-shadow: 0 8px 24px rgb(0 0 0 / 16%);
 	--alert-dim: rgb(0 0 0 / 18%);
-	--popover-bg: rgb(252 252 252 / 86%);
-	--popover-border: rgb(0 0 0 / 11%);
-	--popover-shadow: inset 0 1px 0 rgb(255 255 255 / 70%), 0 12px 36px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 9%);
+	--popover-bg: rgb(252 252 252 / 98%);
+	--popover-border: rgb(0 0 0 / 9%);
+	--popover-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 	--wm-border: #e3e3e3;
-	--wm-border-focus: #d1d1d1;
-	--wm-shadow: 0 14px 40px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 8%);
-	--wm-shadow-focus: 0 22px 64px rgb(0 0 0 / 22%), 0 2px 8px rgb(0 0 0 / 12%);
+	--wm-border-focus: var(--color-accent);
+	--wm-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+	--wm-shadow-focus: 0 10px 30px rgb(0 0 0 / 18%);
 	--wm-title-bg: #f0f0f0;
 	--wm-title-bg-focus: #f7f7f7;
 	--wm-title-line: #e5e5e5;
@@ -213,12 +214,8 @@
 	--color-ink: #fff;
 	--tb-shadow: none;
 	--tb-solid: rgb(0 0 0 / 96%);
-	--tb-plate: rgb(0 0 0 / 55%);
-	--tb-plate-blur: none;
-	--glass-bg: rgb(0 0 0 / 82%);
-	--glass-blur: none;
+	--glass-bg: rgb(0 0 0 / 96%);
 	--glass-border: #2e2e2e #242424 #1a1a1a;
-	--glass-sheen: none;
 	--glass-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
 	--hud-bg: rgb(0 0 0 / 92%);
 	--hud-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 18px 48px rgb(0 0 0 / 70%);
@@ -227,11 +224,10 @@
 	--alert-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 24px 64px rgb(0 0 0 / 75%);
 	--alert-dim: rgb(0 0 0 / 55%);
 	--popover-bg: rgb(0 0 0 / 94%);
-	--popover-blur: none;
 	--popover-border: #333;
 	--popover-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 12px 36px rgb(0 0 0 / 70%);
 	--wm-border: #242424;
-	--wm-border-focus: #4d4d4d;
+	--wm-border-focus: var(--color-accent);
 	--wm-shadow: 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
 	--wm-shadow-focus: 0 0 0 1px rgb(255 255 255 / 12%), 0 22px 64px rgb(0 0 0 / 80%);
 	--wm-title-bg: #050505;
@@ -250,12 +246,6 @@
 	--tone-net: #f2f2f2;
 	--tone-gpu: #a6a6a6;
 	--tone-vk: #ccc;
-}
-/* No backdrop blur: the tints alone, nearly opaque. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-	:root { --glass-bg: rgb(18 18 18 / 94%); --hud-bg: rgb(18 18 18 / 95%); --tb-plate: rgb(0 0 0 / 45%); --popover-bg: rgb(12 12 12); }
-	:root[data-theme="light"] { --glass-bg: rgb(250 250 250 / 94%); --hud-bg: rgb(250 250 250 / 95%); --popover-bg: rgb(252 252 252); }
-	:root[data-theme="hacker"] { --glass-bg: rgb(0 0 0 / 96%); --hud-bg: rgb(0 0 0 / 97%); --tb-plate: rgb(0 0 0 / 70%); --popover-bg: rgb(0 0 0 / 98%); }
 }
 /* A macOS window outside fullscreen (main.tsx): its bottom corners are round. */
 :root.mac-window { --sc: 8px; }
@@ -325,8 +315,8 @@
 	}
 	.btn-sm { @apply h-7 rounded-md px-2.5 text-[12.5px]; }
 	.btn-alert {
-		@apply h-8 rounded-[9px] px-3.5;
-		@media (pointer: coarse) { height: 44px; border-radius: 12px; font-size: 14px; }
+		@apply h-8 rounded px-3.5;
+		@media (pointer: coarse) { height: 44px; border-radius: 6px; font-size: 14px; }
 	}
 	/* Menus and popovers (Menu.tsx, ControlCenter.tsx BarPopover): lightly
 	   glassy (the --popover-* tokens: a nearly opaque tint over a blur of
@@ -334,7 +324,6 @@
 	   even edge. The corner radius is the element's own (rounded-*). */
 	.popover {
 		border: 1px solid var(--popover-border); background: var(--popover-bg);
-		-webkit-backdrop-filter: var(--popover-blur); backdrop-filter: var(--popover-blur);
 		box-shadow: var(--popover-shadow);
 	}
 	:root[data-theme="hacker"] .btn,
@@ -353,7 +342,7 @@
 	:root[data-theme="hacker"] .btn-primary { background: var(--color-fg); color: #000; border-color: var(--color-fg); }
 	:root[data-theme="hacker"] .field { background: #000; }
 	:root[data-theme="hacker"] .alert,
-	:root[data-theme="hacker"] .toast { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 24px 64px rgb(0 0 0 / 75%); }
+	:root[data-theme="hacker"] .toast { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 8px 24px rgb(0 0 0 / 75%); }
 	/* Inputs, selects and text areas: rounded, a faint tint, the accent's ring when focused; their text in mono. */
 	.field {
 		@apply rounded-lg border border-ink/12 bg-ink/4 font-mono text-fg transition-[border-color,box-shadow] outline-none placeholder:text-faint;
@@ -387,16 +376,15 @@
 	.alert {
 		width: min(280px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px;
 		overflow-y: auto; overscroll-behavior: contain;
-		border: 1px solid var(--alert-border); border-radius: 16px;
+		border: 1px solid var(--alert-border); border-radius: 6px;
 		background: var(--alert-bg); color: var(--color-fg); box-shadow: var(--alert-shadow);
-		font: 13px/1.4 var(--font-sans); text-align: center;
+		font: 13px/1.4 var(--font-sans); text-align: left;
 		animation: alert-in .18s cubic-bezier(.2, .8, .2, 1);
 	}
 	.alert-wide { width: min(360px, calc(100vw - 32px)); }
 	.alert-sheet { width: min(440px, calc(100vw - 24px)); }
 	dialog.alert::backdrop {
 		background: var(--alert-dim);
-		-webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 		animation: alert-dim-in .18s ease-out;
 	}
 	dialog.alert-top { margin-top: max(calc(var(--st) + 12px), 12vh); }
@@ -417,7 +405,7 @@
 	.toast {
 		position: fixed; z-index: var(--z-toast); top: calc(var(--st) + var(--tb-space) + 8px); right: max(10px, var(--sr));
 		display: flex; align-items: center; gap: 10px; max-width: min(380px, calc(100vw - 20px));
-		padding: 9px 12px 9px 10px; border: 1px solid var(--alert-border); border-radius: 14px;
+		padding: 9px 12px 9px 10px; border: 1px solid var(--alert-border); border-radius: 4px;
 		background: var(--alert-bg); color: var(--color-fg); box-shadow: var(--alert-shadow);
 		font: 12.5px/1.4 var(--font-sans);
 		pointer-events: none; opacity: 0; translate: 0 -6px;
@@ -491,7 +479,7 @@
    A window: slightly rounded, a subtle border and shadow; the focused one a
    little brighter. Maximized (and every window in compact mode) it is flat. */
 .wm-win {
-	border: 1px solid var(--wm-border); border-radius: 10px; background: var(--color-surface);
+	border: 1px solid var(--wm-border); border-radius: 4px; background: var(--color-surface);
 	box-shadow: var(--wm-shadow);
 }
 .wm-win[data-focused] { border-color: var(--wm-border-focus); box-shadow: var(--wm-shadow-focus); }
@@ -500,7 +488,7 @@
    one), except while it flies into the Dock (wmfx.ts data-fx "out"). */
 .wm-win[data-hidden]:not([data-fx="out"]) { visibility: hidden; }
 .wm-title {
-	height: var(--wm-title); border-radius: 9px 9px 0 0; border-bottom: 1px solid var(--wm-title-line);
+	height: var(--wm-title); border-radius: 3px 3px 0 0; border-bottom: 1px solid var(--wm-title-line);
 	background: var(--wm-title-bg); color: var(--color-muted); cursor: default;
 }
 .wm-win[data-focused] .wm-title { background: var(--wm-title-bg-focus); color: var(--color-fg); }
@@ -512,8 +500,8 @@
 @media (pointer: coarse) { .wm-strip:has(.tabs) { height: var(--hit); } }
 /* The on-screen keyboard is up: every row counts. */
 :root.kb .wm-strip { display: none; }
-.wm-body { overflow: hidden; border-radius: 0 0 9px 9px; background: var(--color-bg); }
-.wm-win[data-frame="none"] .wm-body { border-radius: 9px; }
+.wm-body { overflow: hidden; border-radius: 0 0 3px 3px; background: var(--color-bg); }
+.wm-win[data-frame="none"] .wm-body { border-radius: 4px; }
 .wm-win[data-max] .wm-body { border-radius: 0; }
 /* A Wayland app's window (wayland/host.ts): its popups (menus) reach past
    it, so its body clips nothing. Frameless (the app draws its own frame and
@@ -548,16 +536,15 @@
    glass outline over the target, under the window; it fades and scales in
    (data-on) and out. Maximized, its target meets the workspace's edges. */
 .wm-snap {
-	position: absolute; pointer-events: none; border-radius: 12px;
+	position: absolute; pointer-events: none; border-radius: 4px;
 	border: 1px solid; border-color: var(--glass-border);
-	background: var(--glass-sheen), var(--wm-snap-bg);
-	-webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+	background: var(--wm-snap-bg);
 	box-shadow: var(--wm-snap-shadow);
 	opacity: 0; transform: scale(.97);
 	transition: opacity .12s ease-out, transform .16s cubic-bezier(.2, .8, .2, 1);
 }
 .wm-snap[data-on] { opacity: 1; transform: none; }
-.wm-snap[data-zone="max"] { border-radius: 6px; }
+.wm-snap[data-zone="max"] { border-radius: 0; }
 
 /* ---- the terminals (wterm: terminal 0 is #term, boot.ts; the others are
    .term-pty, wterms.ts), the tabs of the Terminal windows (termtabs.ts):
@@ -638,13 +625,12 @@
 }
 
 /* ---- the top bar (components/TopBar.tsx, #topbar): a thin strip across
-   the top, over the top safe area. The workspace (#workspace, Workspace.tsx)
+   the top, over the top safe area, in the manner of waybar: a solid bar
+   with a hairline under it, opaque over any wallpaper, so its text needs no
+   shadow and its status cluster no plate. The workspace (#workspace, Workspace.tsx)
    starts --tb-space below the top safe area: the bar's height, or nothing
-   while the on-screen keyboard is up (kb, where the bar is hidden). Like
-   macOS's menu bar it has no background (nothing else is ever under it):
-   its text and icons read by their own soft shadow. While a maximized window
-   is shown (data-dark, TopBar.tsx) and in compact mode it is nearly opaque. Its tokens (--tb-*) are
-   on :root above. */
+   while the on-screen keyboard is up (kb, where the bar is hidden). Its
+   tokens (--tb-*) are on :root above. */
 :root.kb { --tb-space: 0px; }
 :root.kb #topbar { display: none; }
 #topbar {
@@ -652,32 +638,25 @@
 	display: flex; align-items: center; justify-content: space-between; gap: 12px;
 	height: calc(var(--st) + var(--tb-h));
 	padding: var(--st) max(6px, var(--sr)) 0 max(6px, var(--sl));
+	background: var(--tb-solid); border-bottom: 1px solid var(--color-line);
 	color: var(--color-fg); font-size: 13px; line-height: 1; white-space: nowrap; text-shadow: var(--tb-shadow);
 	user-select: none; -webkit-user-select: none;
 }
 #topbar { transition: background-color .2s ease-out; }
-#topbar[data-dark], #app.compact #topbar { background: var(--tb-solid); }
 #topbar :focus-visible { outline-offset: -2px; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 1px; height: 100%; min-width: 0; }
 .tb-left { flex: 0 1 auto; }
 /* The status cluster: each control as wide as its content plus --tb-pad a
    side, --tb-gap between them, so the space between any two is even
-   (2 x --tb-pad + --tb-gap). Over the wallpaper it sits on a plate (a tint
-   of --tb-plate over a blur of what is behind), so its icons read on any
-   wallpaper, light or dark, busy or plain; none while the bar is solid. */
+   (2 x --tb-pad + --tb-gap). The bar itself is solid, so it needs no plate
+   of its own. */
 .tb-right { flex: none; gap: var(--tb-gap); position: relative; isolation: isolate; }
-.tb-right::before {
-	content: ""; position: absolute; z-index: -1; inset: 2px -3px; border-radius: 9px; pointer-events: none;
-	background: var(--tb-plate); -webkit-backdrop-filter: var(--tb-plate-blur); backdrop-filter: var(--tb-plate-blur);
-	transition: opacity .2s ease-out;
-}
-#topbar[data-dark] .tb-right::before, #app.compact #topbar .tb-right::before { opacity: 0; }
 @layer components {
 	/* Its controls: faceless, at full strength, a soft plate when hovered, pressed or open (in the
 	   components layer, so utilities such as text-err win). */
 	.tb-btn {
 		position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
-		height: calc(var(--tb-h) - 6px); min-width: 28px; padding: 0 8px; border-radius: 7px;
+		height: calc(var(--tb-h) - 6px); min-width: 28px; padding: 0 8px; border-radius: 4px;
 		color: var(--color-fg); transition: background-color .12s, color .12s;
 		&:hover, &[aria-expanded="true"], &[aria-pressed="true"] { background: --alpha(var(--color-ink) / 16%); color: var(--color-fg); }
 		&:active { background: --alpha(var(--color-ink) / 22%); }
@@ -714,38 +693,14 @@
 .tb-btn[data-tone="warn"] { color: var(--color-warn); }
 .tb-btn[data-tone="err"] { color: var(--color-err); }
 #app[data-state="halted"] .tb-right [data-applet] { color: --alpha(var(--color-fg) / 58%); }
-:root[data-theme="light"] :where(#app:not(.compact)) #topbar:where(:not([data-dark])) {
-	--color-bg: #000; --color-surface: #0a0a0a; --color-hover: #1a1a1a; --color-line: #242424; --color-line-strong: #333;
-	--color-fg: #ededed; --color-muted: #a1a1a1; --color-faint: #7d7d7d; --color-ok: #45d483; --color-warn: #f5a524;
-	--color-err: #ff6166; --color-off: #8f8f8f; --color-accent: #52a8ff; --color-ink: #fff;
-	--tb-shadow: 0 1px 2px rgb(0 0 0 / 60%);
-}
-/* Over a light wallpaper (desktop.ts: data-wallpaper on the root), unless the
-   bar is nearly opaque (:where(): no added specificity), the bar's
-   text and icons are dark with a light shadow on a light plate, as on
-   macOS. The amber and red tones (darker here, to read on the light plate)
-   and the error state keep their colours. */
-:root[data-wallpaper="light"] :where(#app:not(.compact)) #topbar:where(:not([data-dark])) {
-	--tb-shadow: 0 1px 1px rgb(255 255 255 / 45%);
-	--tb-plate: rgb(255 255 255 / 42%);
-	--color-warn: #a35200; --color-err: #c4161c; --color-off: #737373;
-	color: #111;
-	& .tb-btn:not([data-tone]) { color: #111; }
-	& .tb-btn:hover, & .tb-btn[aria-expanded="true"], & .tb-btn[aria-pressed="true"] { background: rgb(0 0 0 / 12%); }
-	& .tb-btn:not([data-tone]):is(:hover, [aria-expanded="true"], [aria-pressed="true"]) { color: #000; }
-	& .tb-btn:active { background: rgb(0 0 0 / 18%); }
-	& .tb-detail { color: rgb(17 17 17 / 60%); }
-	& .tb-off, & .tb-btn.tb-off:not([data-tone]) { color: rgb(17 17 17 / 62%); }
-	& .tb-track { fill: rgb(0 0 0 / 26%); }
-}
-:root[data-wallpaper="light"] #app:not([data-state="halted"], [data-state="error"]):where(:not(.compact)) #topbar:where(:not([data-dark])) #tb-status { color: #111; }
-:root[data-wallpaper="light"] #app[data-state="halted"]:where(:not(.compact)) #topbar:where(:not([data-dark])) .tb-right [data-applet] { color: rgb(17 17 17 / 58%); }
+/* The bar is solid in every theme, so its text takes the theme's own
+   colours: no per-wallpaper or per-theme overrides are needed for it. */
 
 /* ---- the Dock (components/Dock.tsx): its strip (#dock) ends the workspace;
-   the pill floats on the wallpaper. */
+   a solid taskbar across the bottom, with the tiles centered on it. */
 #dock {
 	height: calc(var(--dock-h) + var(--sb));
-	padding: 0 max(8px, var(--sr), var(--sc)) var(--sb) max(8px, var(--sl), var(--sc));
+	padding: 0 0 var(--sb) 0;
 	font-size: 12px; line-height: 1;
 }
 /* The on-screen keyboard is up (App.tsx): the windows get the Dock's height (the key bar stays). */
@@ -762,21 +717,21 @@
 #dock[data-hidden] { translate: 0 calc(100% + 40px); }
 #dock-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; touch-action: none; }
 @media (any-pointer: coarse) { #dock-edge { height: 14px; } }
-/* The pill: its glass (the --glass-* tokens) is a layer of its own under the
-   tiles (::before), so it can widen while they magnify (--grow-l, --grow-r:
-   Dock.tsx useMagnify) and so the menus inside the Dock blur the page behind
-   it rather than only the pill. The padding includes the glass's 1 px edge. */
+/* The taskbar: a solid strip across the whole bottom edge (the glass tokens
+   give it the flat tint and hairline top edge), the tiles centered on it. Its
+   layer is its own under the tiles (::before), so the menus inside it cover
+   the page behind rather than only the bar. The padding includes the edge's
+   1 px. */
 .dock-pill {
 	position: relative; isolation: isolate;
-	display: flex; align-items: flex-start; gap: 4px; min-width: 0; max-width: 100%;
-	padding: 7px 7px 1px; border-radius: 17px;
+	display: flex; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; max-width: 100%;
+	width: 100%; padding: 7px 7px 1px; border-radius: 0;
 }
 .dock-pill::before {
 	content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; pointer-events: none;
 	left: calc(-1 * var(--grow-l, 0px)); right: calc(-1 * var(--grow-r, 0px));
-	border: 1px solid; border-color: var(--glass-border); border-radius: inherit;
-	background: var(--glass-sheen), var(--glass-bg);
-	-webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+	border-top: 1px solid var(--color-line); border-radius: inherit;
+	background: var(--glass-bg);
 	box-shadow: var(--glass-shadow);
 	transition: left .14s ease-out, right .14s ease-out;
 }
@@ -803,24 +758,21 @@
 /* A long press opens the tile's menu (Dock.tsx useTileMenu), not iOS's callout. */
 .dock-tile { width: var(--dock-tile); height: calc(var(--dock-tile) + 7px); color: var(--color-fg); -webkit-touch-callout: none; }
 .dock-face {
-	display: grid; place-items: center; width: var(--dock-tile); height: var(--dock-tile); border-radius: 11px;
+	display: grid; place-items: center; width: var(--dock-tile); height: var(--dock-tile); border-radius: 4px;
 	border: 1px solid --alpha(var(--color-ink) / 7%); background: var(--dock-face-bg);
-	box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
 	transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s;
 }
 .dock-face > svg { filter: drop-shadow(0 1px 1px --alpha(var(--color-bg) / 45%)); }
-/* An app's own colours (Dock.tsx Tile colors, as its launcher tile's): a round disc under its icon; the face stays the Dock's glass. */
+/* An app's own colours (Dock.tsx Tile colors, as its launcher tile's): a round disc under its icon; the face stays the taskbar's flat face. */
 .dock-disc { display: grid; place-items: center; width: 76%; height: 76%; border-radius: 50%; }
 .dock-disc > svg { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%)); }
 :root[data-theme="light"] .dock-disc { color: #ededed; }
 .dock-tile:hover .dock-face {
 	border-color: --alpha(var(--color-ink) / 16%); background: rgb(128 128 128 / 26%);
-	box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
 }
 .dock-tile:active .dock-face { transform: scale(.94); }
 .dock-tile[aria-pressed="true"] .dock-face, .dock-tile[aria-expanded="true"] .dock-face {
 	border-color: --alpha(var(--color-ink) / 26%); background: rgb(150 150 150 / 34%);
-	box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 /* The focus ring follows the face, inside it over its edge (a scrolling tile
    strip clips what is outside), so it does not double a pressed face's edge. */
@@ -833,7 +785,7 @@
    face, so a scrolling strip clips nothing. */
 .dock-fan { position: relative; display: block; width: 100%; height: 100%; }
 .dock-fan > span {
-	position: absolute; left: 17%; top: 18%; width: 66%; height: 66%; border-radius: 26%;
+	position: absolute; left: 17%; top: 18%; width: 66%; height: 66%; border-radius: 14%;
 	transform-origin: 50% 100%; transform: translateX(var(--x, 0px)) rotate(var(--r, 0deg)) scale(var(--s, 1));
 	box-shadow: 0 1px 2px rgb(0 0 0 / 40%); transition: transform .15s ease-out;
 }
@@ -876,7 +828,7 @@
 #dock-label {
 	position: absolute; top: 0; left: 0; z-index: 1;
 	display: flex; gap: 6px; max-width: min(280px, calc(100vw - 16px));
-	padding: 3px 8px; border: 1px solid var(--color-line-strong); border-radius: 7px;
+	padding: 3px 8px; border: 1px solid var(--color-line-strong); border-radius: 3px;
 	background: var(--color-bg); box-shadow: var(--dock-label-shadow);
 	color: var(--color-fg); font: 500 12px/16px var(--font-sans); white-space: nowrap;
 	pointer-events: none; visibility: hidden; opacity: 0;
@@ -896,16 +848,15 @@
    spring (scale and fade); not when it replaces another stack (data-quick),
    nor with reduced motion (the last rule of this file). */
 .dock-stack-panel {
-	border: 1px solid; border-color: var(--glass-border); border-radius: 18px;
-	background: var(--glass-sheen), var(--hud-bg);
-	-webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+	border: 1px solid; border-color: var(--glass-border); border-radius: 6px;
+	background: var(--hud-bg);
 	box-shadow: var(--glass-shadow);
 	transform-origin: var(--notch) calc(100% + 8px);
 }
 .dock-stack-notch {
 	position: absolute; top: calc(100% - 1px); left: calc(var(--notch) - 9px); width: 18px;
 	clip-path: polygon(0 0, 100% 0, 50% 100%);
-	background: var(--hud-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+	background: var(--hud-bg);
 	transform-origin: 50% 100%;
 }
 .dock-stack-notch > svg { display: block; width: 100%; height: 100%; fill: none; stroke: --alpha(var(--color-ink) / 11%); stroke-width: 2; }
@@ -953,19 +904,18 @@
    drawn keyboard (.kbd), or on compact screens a sheet with a list of the
    bound keys (.hud-list). Only the bound keys take the pointer. */
 .hud-panel {
-	border: 1px solid --alpha(var(--color-ink) / 12%); border-radius: 18px;
+	border: 1px solid --alpha(var(--color-ink) / 12%); border-radius: 6px;
 	background: var(--hud-bg);
-	-webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 	box-shadow: var(--hud-shadow);
 }
 /* Its width is set (the keyboard inside is sized by it, so it cannot size it):
    the screen's less the gutters, at most the keyboard at its largest keys, and
    no wider than the screen's height leaves room for. */
 .hud-full { width: min(100%, 1080px, calc((100dvh - 150px) * 3.3)); max-height: 100%; overflow: hidden; padding: clamp(10px, 1.5vw, 18px); }
-.hud-sheet { width: min(calc(100% - 16px), 30rem); max-height: min(60dvh, 26rem); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border-radius: 16px; }
+.hud-sheet { width: min(calc(100% - 16px), 30rem); max-height: min(60dvh, 26rem); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border-radius: 6px; }
 /* A key cap in a line of text (the header, the launcher's hint). */
 .hud-k {
-	display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; border-radius: 5px;
+	display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; border-radius: 3px;
 	border: 1px solid --alpha(var(--color-ink) / 16%); background: --alpha(var(--color-ink) / 8%);
 	font: 500 11px/1 var(--font-mono); color: var(--color-fg);
 }
@@ -1000,7 +950,7 @@
 .kc {
 	position: relative; flex: none;
 	width: calc(var(--w, 1) * var(--kp) - var(--kg)); height: calc(var(--kp) - var(--kg));
-	border-radius: calc(var(--kp) * .16); border: 1px solid --alpha(var(--color-ink) / 6%);
+	border-radius: calc(var(--kp) * .1); border: 1px solid --alpha(var(--color-ink) / 6%);
 	background: --alpha(var(--color-ink) / 3.5%); color: --alpha(var(--color-ink) / 30%);
 }
 .kc[data-held] { border-color: --alpha(var(--color-warn) / 45%); color: var(--color-warn); }
@@ -1035,7 +985,7 @@ button.kc-shift:hover { background: --alpha(var(--color-ink) / 20%); }
 /* The compact list: a cap and a word per bound key. */
 .hud-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 4px; }
 .hud-item {
-	display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 8px; border-radius: 10px;
+	display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 8px; border-radius: 4px;
 	background: --alpha(var(--color-ink) / 6%); color: var(--color-fg); font-size: 13px; text-align: left; touch-action: manipulation;
 }
 .hud-item:active { background: --alpha(var(--color-ink) / 14%); }
