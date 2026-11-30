@@ -183,6 +183,8 @@ export function createUi(cfg: Config) {
 			controls: store("padHidden") !== "1" },
 		wayland: { available: false, attached: false, windows: [] },
 		launcher: false,
+		palette: { open: false, mode: "palette", query: "" },
+		recents: JSON.parse(store("recents") || "[]") as string[],
 		onboarding: !store("onboardingSeen"),
 		options,
 		tailscale: initialView(cfg),
@@ -540,6 +542,11 @@ export function createUi(cfg: Config) {
 			if (seen) store("onboardingSeen", "1");
 			$.set({ onboarding: false });
 		},
+		openPalette,
+		closePalette,
+		togglePalette,
+		setPaletteQuery,
+		noteRecent,
 
 		/** Turn the next typed character into its control code when the key bar's Ctrl is armed. */
 		applyCtrl(d: string): string {
@@ -711,6 +718,34 @@ export function createUi(cfg: Config) {
 	function optionsChanged(): boolean {
 		const sorted = (s: Record<string, string>) => JSON.stringify(Object.entries(s).sort(([a], [b]) => a.localeCompare(b)));
 		return sorted(nextSettings()) !== sorted(cfg.settings) || !!$.get().options.tsauthkey.trim() || exitPending($.get().options);
+	}
+
+	function noteRecent(id: string) {
+		if (!id) return;
+		const cur = $.get().recents.filter((r) => r !== id);
+		cur.unshift(id);
+		const recents = cur.slice(0, 12);
+		store("recents", JSON.stringify(recents));
+		$.set({ recents });
+	}
+	function openPalette(mode: "palette" | "switcher" = "palette") {
+		if ($.get().ask) return;
+		$.set({ palette: { open: true, mode, query: "" } });
+	}
+	function closePalette() {
+		const p = $.get().palette;
+		if (!p.open) return;
+		$.set({ palette: { ...p, open: false, query: "" } });
+	}
+	function togglePalette(mode: "palette" | "switcher" = "palette") {
+		const p = $.get().palette;
+		if (p.open && p.mode === mode) closePalette();
+		else openPalette(mode);
+	}
+	function setPaletteQuery(query: string) {
+		const p = $.get().palette;
+		if (p.query === query) return;
+		$.set({ palette: { ...p, query } });
 	}
 	let rebooting = false;
 	/** A data disk reset or import is running (dataAction); it ends in a reload. */

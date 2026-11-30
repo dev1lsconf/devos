@@ -17,4 +17,5 @@ devOS is a browser-first Linux desktop experience powered by [unkernel](https://
 - Repo: https://github.com/dev1lsconf/devos
 - Web demo (GitHub Pages): https://dev1lsconf.github.io/devos/
 - Upstream engine: https://github.com/pithings/unkernel
-- Upstream docs: https://docs.unkernel.dev/
+- devOS docs: https://dev1lsconf.github.io/devos/docs/
+- Upstream engine docs: https://docs.unkernel.dev/

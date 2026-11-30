@@ -192,6 +192,10 @@ export interface UiState {
 	wayland: WaylandState;
 	/** The app launcher (components/Launcher.tsx) covers the page. */
 	launcher: boolean;
+	/** The command palette / window switcher overlay. */
+	palette: { open: boolean; mode: "palette" | "switcher"; query: string };
+	/** Recently used command/window ids for palette ranking. */
+	recents: string[];
 	/** First-run onboarding (components/Overlays.tsx); shown once per browser profile. */
 	onboarding: boolean;
 	/** The Options as chosen (components/Options.tsx), read by nextSettings(). */

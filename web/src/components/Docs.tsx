@@ -1,40 +1,32 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
 // The Docs window's body (docs.ts opens the window, wm.ts draws its frame):
-// a compact toolbar under the title bar (Home: the site's first page again;
-// open the site in a new tab) over a credentialless iframe on DOCS_URL in
-// the page's theme (docs.ts DOCS_EMBED_URL). Ids: #docs (the root), #docs-home, #docs-tab, #docs-frame.
-// - Under the toolbar it is glass, as a Terminal window's content
-//   (style.css): the iframe's page has a transparent background.
-// - Pointer and keyboard as in the Browser (Preview.tsx): a click in the
-//   page (another origin: seen as the page's blur with the iframe focused)
-//   raises and focuses the window; the WM's focus moves the DOM focus to the
-//   root, and losing it gives it up, so keys reach no terminal under it.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { DOCS_EMBED_URL, DOCS_THEME, DOCS_URL, docsHome, docsNav$ } from "../docs.ts";
-import { useStore } from "../store.ts";
+// in-app devOS documentation. Cross-origin isolated pages (COEP require-corp)
+// cannot reliably embed external docs sites without matching COEP/CORP headers,
+// especially in Firefox/Zen (NS_ERROR_DOM_COEP_FAILED), so docs are rendered
+// in-app with links to the canonical GitHub docs/README.
+import { useEffect, useRef } from "react";
+import { DOCS_URL } from "../docs.ts";
 import { useWm, wm } from "../wm.ts";
 import { DocsIcon, ExternalIcon } from "./icons.tsx";
 
-/** A press in the page this recently (ms) gave the window the focus: the page keeps the DOM focus. */
 const PRESS_MS = 1000;
 const tool = "grid h-7 w-7 flex-none place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-fg disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:w-10";
-const HOME_SVG = <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5" /></svg>;
-/** React passes an unknown attribute through as it is; the DOM types lack this one. */
-const CREDENTIALLESS = { credentialless: "" } as Record<string, string>;
+
+const SECTIONS: Array<{ title: string; desc: string; href: string; label: string }> = [
+	{ title: "devOS docs (official)", desc: "Canonical devOS documentation landing in the repository.", href: "https://github.com/dev1lsconf/devos/tree/main/docs/devos", label: "docs/devos" },
+	{ title: "Getting started", desc: "Quick start, screenshots, dev commands, and project overview.", href: "https://github.com/dev1lsconf/devos#readme", label: "README" },
+	{ title: "Deployment", desc: "GitHub Pages/Vercel/self-host, VITE_BASE, COOP/COEP, env overrides.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/DEPLOYMENT.md", label: "DEPLOYMENT.md" },
+	{ title: "Branding boundary", desc: "devOS product identity vs upstream unkernel compatibility/attribution.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/devos-branding.md", label: "devos-branding.md" },
+	{ title: "Roadmap & project", desc: "Priorities, backlog, and issue candidates.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/ROADMAP.md", label: "ROADMAP.md" },
+	{ title: "Wiki / internal docs", desc: "Additional project notes in the docs/wiki and docs/project folders.", href: "https://github.com/dev1lsconf/devos/tree/main/docs", label: "docs/" },
+	{ title: "Upstream engine reference", desc: "Low-level unkernel/SDK/kernel internals and compatibility reference.", href: "https://docs.unkernel.dev/", label: "docs.unkernel.dev" },
+];
 
 export function Docs({ id }: { id: string }) {
-	const { nav } = useSyncExternalStore(docsNav$.subscribe, docsNav$.get);
-	const theme = useStore((s) => s.shownTheme);
 	const focused = useWm((s) => s.focused === id);
-	const [loading, setLoading] = useState(true);
 	const root = useRef<HTMLDivElement>(null);
-	const frame = useRef<HTMLIFrameElement>(null);
 	const pressed = useRef(0);
-	// The theme the iframe loads with, taken again only with Home: a new src
-	// navigates the site, so a theme change is posted to it instead (docs.ts).
-	const srcTheme = useMemo(() => theme, [nav]);
-	const retheme = () => frame.current?.contentWindow?.postMessage({ type: "undocs:embed-theme", theme: DOCS_THEME[theme] }, new URL(DOCS_URL).origin);
 
 	useEffect(() => {
 		const r = root.current, at = document.activeElement;
@@ -49,33 +41,68 @@ export function Docs({ id }: { id: string }) {
 		}
 	}, [focused]);
 
-	useEffect(() => {
-		const onBlur = () => setTimeout(() => {
-			if (frame.current && document.activeElement === frame.current) { pressed.current = performance.now(); wm.focus(id); }
-		}, 0);
-		addEventListener("blur", onBlur);
-		return () => removeEventListener("blur", onBlur);
-	}, [id]);
-
-	useEffect(() => { setLoading(true); }, [nav]);
-	useEffect(() => { if (theme !== srcTheme) retheme(); }, [theme]);
-
 	return (
-		<div id={id} ref={root} tabIndex={-1} aria-label="devOS engine documentation" className="absolute inset-0 flex flex-col outline-none">
+		<div id={id} ref={root} tabIndex={-1} aria-label="devOS documentation" className="absolute inset-0 flex flex-col outline-none"
+			onPointerDownCapture={() => { pressed.current = performance.now(); wm.focus(id); }}>
 			<div className="relative flex flex-none items-center gap-1 border-b border-line bg-surface px-1.5 py-1 pointer-coarse:gap-1.5 pointer-coarse:py-1.5">
-				<button id={`${id}-home`} type="button" className={tool} title="Home" aria-label="Back to the first page" onClick={docsHome}>
-					{HOME_SVG}
-				</button>
 				<span className="flex h-7 min-w-0 flex-1 items-center gap-2 truncate px-1.5 font-mono text-[12.5px] text-faint pointer-coarse:h-10">
 					<DocsIcon size={12} />
-					<span className="truncate">{new URL(DOCS_URL).host}</span>
+					<span className="truncate">devOS docs</span>
 				</span>
-				<a id={`${id}-tab`} href={DOCS_URL} target="_blank" rel="noopener" className={tool} title="Open in a new tab" aria-label="Open the docs in a new tab"><ExternalIcon /></a>
-				{loading && <span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-px animate-pulse bg-accent" />}
+				<a id={`${id}-tab`} href={DOCS_URL} target="_blank" rel="noopener" className={tool} title="Open official docs in a new tab" aria-label="Open the docs in a new tab"><ExternalIcon /></a>
 			</div>
-			<div className="relative min-h-0 flex-1">
-				<iframe key={nav} ref={frame} id={`${id}-frame`} src={DOCS_EMBED_URL[srcTheme]} title="devOS engine documentation" {...CREDENTIALLESS}
-					className="absolute inset-0 h-full w-full border-0" onLoad={() => { setLoading(false); if (theme !== srcTheme) retheme(); }} />
+			<div className="min-h-0 flex-1 overflow-auto p-4 sm:p-6">
+				<div className="mx-auto max-w-4xl">
+					<div className="rounded-2xl border border-line bg-surface/35 p-5">
+						<p className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">Official documentation</p>
+						<h2 className="mt-2 text-[22px] font-semibold text-fg">devOS Docs</h2>
+						<p className="mt-2 max-w-3xl text-[13px] leading-relaxed text-muted">
+							devOS is a browser-first Linux desktop: real Linux in WebAssembly with a hackable desktop UX. These are the canonical project docs; external links open in a new tab to avoid COEP/embed issues.
+						</p>
+						<div className="mt-4 flex flex-wrap gap-2">
+							<a href={DOCS_URL} target="_blank" rel="noopener" className="btn btn-sm">Open README</a>
+							<a href="https://github.com/dev1lsconf/devos" target="_blank" rel="noopener" className="btn btn-sm">Repository</a>
+							<a href="https://dev1lsconf.github.io/devos/" target="_blank" rel="noopener" className="btn btn-sm">Live devOS</a>
+						</div>
+					</div>
+
+					<div className="mt-4 grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+						<section className="rounded-xl border border-line bg-surface/20 p-4">
+							<h3 className="text-[13px] font-medium text-fg">Quick start</h3>
+							<pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-bg/60 p-3 font-mono text-[12px] leading-relaxed text-muted"><code>{`pnpm install
+pnpm dev:web
+
+# checks
+pnpm typecheck:web
+pnpm build:web`}</code></pre>
+							<p className="mt-3 text-[12px] leading-relaxed text-muted">
+								For GitHub Pages project deploys, set <code className="rounded bg-bg px-1 py-0.5 text-fg">VITE_BASE=/devos/</code>. For Vercel/root domains, use <code className="rounded bg-bg px-1 py-0.5 text-fg">VITE_BASE=/</code>.
+							</p>
+						</section>
+
+						<section className="rounded-xl border border-line bg-surface/20 p-4">
+							<h3 className="text-[13px] font-medium text-fg">Common runtime notes</h3>
+							<ul className="mt-3 space-y-2 text-[12px] leading-relaxed text-muted">
+								<li><span className="text-fg">COOP/COEP:</span> required for full cross-origin isolated/Wasm capabilities.</li>
+								<li><span className="text-fg">Docs window:</span> rendered in-app to avoid COEP iframe failures in Firefox/Zen.</li>
+								<li><span className="text-fg">Official source:</span> GitHub docs/README are canonical until a dedicated docs site is published.</li>
+							</ul>
+						</section>
+					</div>
+
+					<div className="mt-4 grid gap-3 sm:grid-cols-2">
+						{SECTIONS.map((s) => (
+							<a key={s.href} href={s.href} target="_blank" rel="noopener" className="group rounded-xl border border-line bg-surface/20 p-4 transition-colors hover:bg-surface/35 hover:border-line-strong">
+								<div className="flex items-start justify-between gap-3">
+									<h3 className="text-[13px] font-medium text-fg">{s.title}</h3>
+									<span className="text-faint group-hover:text-muted"><ExternalIcon size={13} /></span>
+								</div>
+								<p className="mt-1 text-[12px] leading-relaxed text-muted">{s.desc}</p>
+								<p className="mt-3 font-mono text-[11px] text-faint">{s.label}</p>
+							</a>
+						))}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

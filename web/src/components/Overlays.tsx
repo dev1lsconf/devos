@@ -16,6 +16,7 @@ import { BOOT_PRESETS } from "../config.ts";
 import { openSection } from "../sysapps.ts";
 import { Alert, AlertButton, AlertContent, Dialog } from "./Dialog.tsx";
 import { Mark } from "./icons.tsx";
+import { DevOsAscii } from "./DevOsAscii.tsx";
 
 /**
  * After Suspend: a card in the middle of the desktop with Resume, which
@@ -173,8 +174,8 @@ export function Onboarding() {
 			{open && (
 				<div className="p-0">
 					<div className="flex items-start gap-4 border-b border-line pb-4">
-						<div className="shrink-0 pt-0.5"><Mark size={40} /></div>
-						<div className="min-w-0">
+						<div className="min-w-0 flex-1">
+							<DevOsAscii className="mb-3" />
 							<h2 id="onboarding-title" className="text-[18px] font-semibold leading-tight text-fg">Welcome to devOS</h2>
 							<p id="onboarding-msg" className="mt-1 text-[13px] leading-relaxed text-muted">
 								A browser-first Linux desktop. Run real Linux in WebAssembly, keep your work in <span className="font-medium text-fg">/data</span>, and boot with presets that fit your workflow.

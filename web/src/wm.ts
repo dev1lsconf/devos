@@ -73,6 +73,7 @@
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import type { AppMeta } from "./apps/types.ts";
+import { store } from "./prefs.ts";
 import { createStore } from "./store.ts";
 import { anchorTile, nextTile, tileRect, zoneAt, type Arrow, type Snap, type Zone } from "./wmsnap.ts";
 
@@ -210,6 +211,23 @@ function place(w: WmWindow, s: WmState): WmWindow {
 /** Windows whose spec gave a position, until they are placed. */
 const specPos = new Set<string>();
 
+type SavedLayout = { x: number; y: number; w: number; h: number; max?: boolean; snap?: Snap | null };
+const LAYOUT_KEY = "wm.layout";
+function loadLayouts(): Record<string, SavedLayout> {
+	try { const v = JSON.parse(store(LAYOUT_KEY) || "{}"); return v && typeof v === "object" ? v as Record<string, SavedLayout> : {}; } catch { return {}; }
+}
+function saveLayout(id: string, w: WmWindow): void {
+	try {
+		const all = loadLayouts();
+		all[id] = { x: w.x, y: w.y, w: w.w, h: w.h, max: w.maximized, snap: w.snap };
+		store(LAYOUT_KEY, JSON.stringify(all));
+	} catch {}
+}
+function savedLayout(id: string): SavedLayout | null {
+	const s = loadLayouts()[id];
+	return s && Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.w) && Number.isFinite(s.h) ? s : null;
+}
+
 /** Keep the invariants: one focused window, the top visible one; unplaced windows placed when they can be. */
 function commit(next: WmState): void {
 	let s = next;
@@ -239,10 +257,11 @@ function open(spec: WindowSpec, { focus = true }: { focus?: boolean } = {}): str
 		return spec.id;
 	}
 	if (spec.x !== undefined && spec.y !== undefined) specPos.add(spec.id);
+	const saved = specPos.has(spec.id) ? null : savedLayout(spec.id);
 	const w: WmWindow = {
 		...spec, appId: spec.appId ?? spec.meta.id, title: spec.title ?? spec.meta.title, frame: spec.frame ?? "normal",
-		x: spec.x ?? 0, y: spec.y ?? 0, w: spec.w ?? DEFAULT_W, h: spec.h ?? DEFAULT_H,
-		minimized: false, maximized: !!spec.maximized, snap: null, placed: false,
+		x: spec.x ?? saved?.x ?? 0, y: spec.y ?? saved?.y ?? 0, w: spec.w ?? saved?.w ?? DEFAULT_W, h: spec.h ?? saved?.h ?? DEFAULT_H,
+		minimized: false, maximized: !!spec.maximized || !!saved?.max, snap: spec.maximized ? null : (saved?.snap ?? null), placed: false,
 	};
 	commit({
 		...s, windows: [...s.windows, w],
@@ -280,6 +299,17 @@ function focusWin(id: string): void {
 	});
 }
 
+/** Focus the next/previous visible window in z-order (Alt-Tab style). */
+function cycle(dir: 1 | -1): string | null {
+	const s = $.get();
+	const visible = s.order.filter((id) => { const w = find(s, id); return w && !w.minimized; });
+	if (!visible.length) return null;
+	const cur = s.focused && visible.includes(s.focused) ? visible.indexOf(s.focused) : visible.length - 1;
+	const next = visible[(cur + dir + visible.length) % visible.length]!;
+	focusWin(next);
+	return next;
+}
+
 function patchWin(id: string, f: (w: WmWindow, s: WmState) => Partial<WmWindow>): void {
 	const s = $.get(), w = find(s, id);
 	if (!w) return;
@@ -289,9 +319,13 @@ function patchWin(id: string, f: (w: WmWindow, s: WmState) => Partial<WmWindow>)
 /** Minimize it: hidden, out of the focus order (the Dock restores it). */
 const minimize = (id: string): void => patchWin(id, () => ({ minimized: true }));
 /** Maximize it (true; a tile is forgotten), restore its own geometry (false; from a tile too), or toggle. */
-const maximize = (id: string, on?: boolean): void => patchWin(id, (w, s) => ((on ?? !w.maximized) ? (w.resizable === false ? {} : { maximized: true, ...UNSNAP }) : { maximized: false, ...UNSNAP, ...unmaxGeom(w, s) }));
+const maximize = (id: string, on?: boolean): void => patchWin(id, (w, s) => {
+	const next = (on ?? !w.maximized) ? (w.resizable === false ? {} : { maximized: true, ...UNSNAP }) : { maximized: false, ...UNSNAP, ...unmaxGeom(w, s) };
+	if (Object.keys(next).length) saveLayout(id, { ...w, ...next });
+	return next;
+});
 /** Back to its own geometry, shown. */
-const restore = (id: string): void => { patchWin(id, (w, s) => ({ maximized: false, minimized: false, ...UNSNAP, ...unmaxGeom(w, s) })); focusWin(id); };
+const restore = (id: string): void => { patchWin(id, (w, s) => { const next = { maximized: false, minimized: false, ...UNSNAP, ...unmaxGeom(w, s) }; saveLayout(id, { ...w, ...next }); return next; }); focusWin(id); };
 /** A maximized or snapped window keeps its own geometry while the workspace shrinks (setArea): fitted when it is restored. */
 const unmaxGeom = (w: WmWindow, s: WmState): Partial<Geom> => ((w.maximized || w.snap) && w.placed ? fit(w, w, s.area) : {});
 const UNSNAP = { snap: null, tileSize: undefined } satisfies Partial<WmWindow>;
@@ -301,7 +335,9 @@ function move(id: string, x: number, y: number): void {
 	patchWin(id, (w, s) => {
 		const { area } = s;
 		if (!area.w) return { x, y };
-		return { x: Math.round(clamp(x, KEEP - w.w, area.w - KEEP)), y: Math.round(clamp(y, 0, area.h - TITLE)) };
+		const next = { x: Math.round(clamp(x, KEEP - w.w, area.w - KEEP)), y: Math.round(clamp(y, 0, area.h - TITLE)) };
+		saveLayout(id, { ...w, ...next });
+		return next;
 	});
 }
 /** Set its geometry (any of x, y, w, h), within its minimum size and the workspace. A snapped window leaves its tile (from the tile's geometry). */
@@ -312,7 +348,9 @@ function resize(id: string, g: Partial<Geom>): void {
 		n.w = Math.max(n.w, w.minW ?? MIN_W);
 		n.h = Math.max(n.h, w.minH ?? MIN_H);
 		if (s.area.w) { n.w = Math.min(n.w, s.area.w); n.h = Math.min(n.h, s.area.h); }
-		return { x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h), placed: true, ...UNSNAP };
+		const next = { x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h), placed: true, ...UNSNAP };
+		saveLayout(id, { ...w0, ...next });
+		return next;
 	});
 }
 /** Change spec fields (title, meta, status, callbacks…). */
@@ -506,7 +544,7 @@ function snapTo(id: string, zone: Zone | null): void {
 	const s = $.get(), w = find(s, id);
 	if (!w || s.compact || !w.placed || !s.area.w || (zone && w.resizable === false)) return;
 	if (zone === "max") maximize(id, true);
-	else if (zone) patchWin(id, () => ({ maximized: false, snap: zone, tileSize: undefined }));
+	else if (zone) patchWin(id, (ww) => { const next = { maximized: false, snap: zone, tileSize: undefined }; saveLayout(id, { ...ww, ...next }); return next; });
 	else maximize(id, false);
 }
 
@@ -573,14 +611,18 @@ function moveSnap(id: string, e: Press, w0: WmWindow) {
 			removeEventListener("keydown", onKey, true);
 			const z = zone;
 			show(null);
-			if (moved && z && !$.get().compact) patchWin(id, () => ({ x: w0.x, y: w0.y, maximized: z === "max", snap: z === "max" ? null : z, tileSize: undefined }));
+			if (moved && z && !$.get().compact) patchWin(id, (ww) => {
+				const next = { x: w0.x, y: w0.y, maximized: z === "max", snap: z === "max" ? null : z, tileSize: undefined };
+				saveLayout(id, { ...ww, ...next });
+				return next;
+			});
 		},
 	};
 }
 
 /** The WM's operations (see the top of this file). */
 export const wm = {
-	open, close, remove, focus: focusWin, minimize, maximize, restore, move, resize, update,
+	open, close, remove, focus: focusWin, cycle, minimize, maximize, restore, move, resize, update,
 	startMove, startResize, snap: snapTo, snapKey, fitTile,
 	setArea, setCompact, attachWorkspace, reportSize,
 	get: (id: string): WmWindow | undefined => find($.get(), id),

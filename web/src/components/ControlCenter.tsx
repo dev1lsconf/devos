@@ -36,7 +36,7 @@
 // sm (phones) a sheet across the page under the bar, else its width (CC_W,
 // an applet's own), its right edge under its anchor's, kept EDGE px inside
 // the viewport; taller than the room below the bar, it scrolls.
-import { useEffect, useReducer, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { nextRandom, setWallpaper, useDesktop } from "../desktop.ts";
 import { DISPLAY_WIN, offerFullscreen, toggleDisplay, toggleFullscreen, useFullscreen } from "../display.ts";
@@ -50,7 +50,9 @@ import { openSection, openSettings, SETTINGS, SYSTEM } from "../sysapps.ts";
 import { openItem } from "../winmenu.tsx";
 import { isVisible, useWm } from "../wm.ts";
 import { openAbout } from "./About.tsx";
-import { DisplayIcon, FullscreenIcon, LayersIcon, LogIcon, PauseIcon, PlayIcon, RebootIcon, ShuffleIcon, Triangle } from "./icons.tsx";
+import { DisplayIcon, FullscreenIcon, LayersIcon, LogIcon, PauseIcon, PlayIcon, RebootIcon, ShuffleIcon, SpeakerIcon, Triangle } from "./icons.tsx";
+import { setMuted, useMedia } from "../media.ts";
+import { reducedEffectsPref, setReducedEffects } from "../hooks.ts";
 import { menuKeys } from "./KeyHint.tsx";
 import type { MenuEntry, MenuItem } from "./Menu.tsx";
 
@@ -184,6 +186,10 @@ export function ControlCenter(props: PopoverProps) {
 	const fs = useFullscreen();
 	const random = useDesktop((s) => s.prefs.wallpaper.kind === "random");
 	const rolling = useDesktop((s) => s.pending === "random");
+	const media = useMedia();
+	const theme = useStore((s) => s.theme);
+	const fontSize = useStore((s) => s.fontSize);
+	const [reduceFx, setReduceFx] = useState(reducedEffectsPref());
 
 	const up = ph === "running" || ph === "held" || ph === "suspending" ? st.guest?.raw.uptime ?? null : null;
 	const tiles = (pick: (it: MenuItem) => void): ReactNode[] => {
@@ -191,14 +197,22 @@ export function ControlCenter(props: PopoverProps) {
 		if (offerFullscreen())
 			out.push(<Tile key="fs" id="tb-cc-fullscreen" label="Full screen" title={fs ? "Leave full screen" : "Full screen: the page without the browser's bars"} on={fs}
 				icon={<FullscreenIcon on={fs} size={16} />} onClick={() => void toggleFullscreen().then((msg) => { if (msg) ui.toast(msg); })} />);
-		// Always the shuffle: another random photo, which also turns Random on when a wallpaper was pinned (Settings, Desktop pins one again).
 		out.push(<Tile key="wp" id="tb-cc-wallpaper" label="Random wallpaper" title="Random wallpaper: another photo" busy={rolling} icon={<ShuffleIcon size={16} />}
 			onClick={() => void (random ? nextRandom() : setWallpaper({ kind: "random" }))} />);
 		if (displayOn)
 			out.push(<Tile key="dpy" id="tb-cc-display" label="Display" title={displayShown ? "Minimize the Display window" : "Show the Display window"} on={displayShown}
 				icon={<DisplayIcon size={16} />} onClick={() => pick({ label: "Display", run: toggleDisplay })} />);
+		if (media.sound !== null)
+			out.push(<Tile key="mute" id="tb-cc-mute" label={media.muted ? "Unmute" : "Mute"} title={media.muted ? "Unmute sound" : "Mute sound"} on={media.muted}
+				icon={<SpeakerIcon size={16} waves={media.playing && !media.muted} muted={media.muted} />} onClick={() => setMuted(!media.muted)} />);
 		return out;
 	};
+	const cycleTheme = () => {
+		const order = ["auto", "dark", "light", "hacker"] as const;
+		ui.setTheme(order[(order.indexOf(theme) + 1) % order.length]!);
+	};
+	const fontDown = () => ui.setFont(String(Math.max(9, fontSize - 1)));
+	const fontUp = () => ui.setFont(String(Math.min(24, fontSize + 1)));
 
 	const apps: MenuItem[] = [
 		{ ...openItem(SETTINGS, openSettings)!, id: "tb-cc-settings" },
@@ -227,6 +241,22 @@ export function ControlCenter(props: PopoverProps) {
 						</p>
 						<div role="group" aria-label="Quick settings" className="flex flex-none items-center gap-1.5">
 							{tiles(pick)}
+						</div>
+					</div>
+					<div className="px-3 pb-2">
+						<div className="grid grid-cols-2 gap-1.5">
+							<button type="button" onClick={cycleTheme} className="rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5 text-left text-[11.5px] text-muted hover:bg-ink/[0.08] hover:text-fg">
+								<div className="text-faint">Theme</div><div className="text-fg capitalize">{theme}</div>
+							</button>
+							<button type="button" onClick={() => { const v = !reduceFx; setReducedEffects(v); setReduceFx(v); }} className="rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5 text-left text-[11.5px] text-muted hover:bg-ink/[0.08] hover:text-fg">
+								<div className="text-faint">Effects</div><div className="text-fg">{reduceFx ? "Reduced" : "Normal"}</div>
+							</button>
+						</div>
+						<div className="mt-1.5 flex items-center gap-2 rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5">
+							<span className="text-[11.5px] text-faint">Font</span>
+							<button type="button" className="btn btn-sm !h-6 !px-2" onClick={fontDown} aria-label="Decrease font size">-</button>
+							<span className="min-w-10 text-center font-mono text-[12px] text-fg">{fontSize}px</span>
+							<button type="button" className="btn btn-sm !h-6 !px-2" onClick={fontUp} aria-label="Increase font size">+</button>
 						</div>
 					</div>
 					<Sep />

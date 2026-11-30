@@ -21,6 +21,7 @@ import { terminalHasFocus } from "../termtabs.ts";
 import { useWm } from "../wm.ts";
 import { Dock } from "./Dock.tsx";
 import { Display } from "./Display.tsx";
+import { CommandPalette } from "./CommandPalette.tsx";
 import { Keys } from "./Keys.tsx";
 import { KeysHud } from "./KeysHud.tsx";
 import { Launchpad } from "./Launcher.tsx";
@@ -68,6 +69,7 @@ export function App() {
 			{/* The system apps' content (portals into their windows: sysapps.ts). */}
 			<Apps />
 			<Launchpad />
+			<CommandPalette />
 			{/* While the shortcut prefix is armed (keys.ts): what each key does. */}
 			<KeysHud />
 			<PasteDialog />

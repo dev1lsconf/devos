@@ -21,6 +21,7 @@ import {
 	DIM_MAX, PHOTOS, PRESETS, keepRandom, morePhotos, nextRandom, photoLink, setBlur, setDim, setWallpaper, thumbUrl, useDesktop, wallpaperKey,
 	type Photo, type Wallpaper,
 } from "../desktop.ts";
+import { reducedEffectsPref, setReducedEffects } from "../hooks.ts";
 import { useAppVisible } from "../sysapps.ts";
 import { H3, useSection } from "./AppShell.tsx";
 import { PinIcon, ShuffleIcon } from "./icons.tsx";
@@ -173,21 +174,32 @@ function PhotoOptions() {
 	);
 }
 
-/** Hide the console after boot (autohide.ts): a checkbox like Blur's, kept in this browser. */
+/** Desktop behavior toggles kept in this browser. */
 function ConsoleOptions() {
-	const [on, setOn] = useState(hideConsolePref);
+	const [hide, setHide] = useState(hideConsolePref);
+	const [reduce, setReduce] = useState(reducedEffectsPref);
 	return (
 		<>
-			<H3>Console</H3>
+			<H3>Desktop behavior</H3>
 			<label className="flex w-fit cursor-pointer items-center gap-2 text-muted select-none hover:text-fg">
-				<input id="desktop-hide-console" type="checkbox" checked={on} onChange={(e) => { const v = e.currentTarget.checked; setHideConsolePref(v); setOn(v); }} className="peer sr-only" />
+				<input id="desktop-hide-console" type="checkbox" checked={hide} onChange={(e) => { const v = e.currentTarget.checked; setHideConsolePref(v); setHide(v); }} className="peer sr-only" />
 				<span aria-hidden="true" className="whitespace-pre peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-					<span className="text-faint">[</span><span className={on ? "text-ok" : ""}>{on ? "x" : " "}</span><span className="text-faint">]</span>
+					<span className="text-faint">[</span><span className={hide ? "text-ok" : ""}>{hide ? "x" : " "}</span><span className="text-faint">]</span>
 				</span>
-				<span className={on ? "text-fg" : ""}>Hide the console after boot</span>
+				<span className={hide ? "text-fg" : ""}>Hide the console after boot</span>
 			</label>
 			<p className="mt-2.5 font-sans text-[12px] text-faint">
 				Untouched for {AUTO_HIDE_MS / 1000} s once the system runs, the console goes into its Dock tile. Not on phones, in safe mode or after a resume.
+			</p>
+			<label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-muted select-none hover:text-fg">
+				<input id="desktop-reduce-effects" type="checkbox" checked={reduce} onChange={(e) => { const v = e.currentTarget.checked; setReducedEffects(v); setReduce(v); }} className="peer sr-only" />
+				<span aria-hidden="true" className="whitespace-pre peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+					<span className="text-faint">[</span><span className={reduce ? "text-ok" : ""}>{reduce ? "x" : " "}</span><span className="text-faint">]</span>
+				</span>
+				<span className={reduce ? "text-fg" : ""}>Reduce effects</span>
+			</label>
+			<p className="mt-2.5 font-sans text-[12px] text-faint">
+				Disables window motion and heavy blur/transparency. Useful on slower devices or if you prefer a simpler desktop.
 			</p>
 		</>
 	);

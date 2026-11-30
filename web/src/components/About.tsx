@@ -10,6 +10,7 @@ import { openSection } from "../sysapps.ts";
 import { KW } from "../kw.ts";
 import { REPO, UPSTREAM_REPO } from "../config.ts";
 import { useStore } from "../store.ts";
+import { DevOsAscii } from "./DevOsAscii.tsx";
 /* (unused icon import removed) */
 
 const B = __KW_BUILD__;
@@ -41,6 +42,7 @@ export function AboutInfo() {
 	return (
 		<div id="about" className="max-w-2xl leading-relaxed select-text">
 			<div className="rounded-xl border border-line bg-surface/30 p-4">
+				<DevOsAscii className="mb-3" />
 				<p className="text-[14px] text-muted"><b className="font-semibold text-fg">devOS</b> is a browser-first Linux desktop. It runs real Linux in WebAssembly with a hackable desktop UX, while keeping upstream engine compatibility and attribution where required.</p>
 				<div className="mt-3 flex flex-wrap gap-2">
 					<button type="button" className="btn btn-sm" onClick={() => KW.ui?.openOnboarding()}>Show welcome</button>

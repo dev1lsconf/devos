@@ -77,7 +77,7 @@ export const CHORD = "Ctrl-Shift";
 export type CommandId =
 	| "console" | "new-tab" | "new-window" | "close-tab"
 	| "system" | "settings" | "storage" | "env" | "log" | "errors" | "keys"
-	| "display" | "wayland" | "launcher" | "preview" | "copy" | "reboot" | "suspend" | "about"
+	| "display" | "wayland" | "launcher" | "palette" | "switcher" | "preview" | "copy" | "reboot" | "suspend" | "about"
 	| "snap-left" | "snap-right" | "snap-up" | "snap-down";
 
 /**
@@ -130,6 +130,8 @@ export const COMMANDS: Command[] = [
 		else KW.ui!.toast("No Wayland app runs: wland CMD in a terminal starts one (the launcher's foot)");
 	} },
 	{ id: "launcher", group: "app", keys: ["o"], chord: "KeyO", meta: "KeyK", label: "Apps: the launcher (again closes it)", brief: "apps", run: () => toggleLauncher() },
+	{ id: "palette", group: "app", keys: [" "], meta: "KeyP", label: "Command palette: search windows, apps and commands", brief: "palette", run: () => KW.ui!.togglePalette("palette") },
+	{ id: "switcher", group: "window", keys: ["Tab"], label: "Window switcher: cycle open windows", brief: "switcher", run: () => KW.ui!.togglePalette("switcher") },
 	{ id: "preview", group: "app", keys: ["p"], label: "Browser: a web server in the guest (the last port, or 8000; in front, minimizes it)", brief: "browser", run: () => togglePreview() },
 	{ id: "copy", group: "app", keys: ["y"], label: "Copy diagnostics", brief: "copy", run: () => KW.ui!.copyDiagnostics() },
 	{ id: "reboot", group: "machine", keys: ["r"], label: "Reboot (asks first)", brief: "reboot", run: () => KW.ui!.confirmReboot() },
@@ -249,6 +251,15 @@ export function installShortcuts(): () => void {
 		}
 		if (s.pasteOpen) {
 			if (e.key === "Escape") { swallow(e); ui.closePaste(); }
+			return;
+		}
+		if (s.palette.open) {
+			if (e.key === "Escape") { swallow(e); ui.closePalette(); }
+			return; // palette handles its own keys
+		}
+		if ((APPLE ? e.metaKey && !e.ctrlKey : e.altKey && !e.metaKey && !e.ctrlKey) && e.code === "Tab") {
+			swallow(e);
+			if (!e.repeat) { if (e.shiftKey) wm.cycle(-1); else ui.togglePalette("switcher"); }
 			return;
 		}
 		// In a system app's window (not a terminal's): Esc closes it. Other keys work as usual there

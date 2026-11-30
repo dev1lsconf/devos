@@ -114,12 +114,27 @@ export function useLongPress(onLong: ((at: LongPressAt) => void) | undefined, { 
 	return { handlers, consumed, context };
 }
 
+import { store } from "./prefs.ts";
+
 /** prefers-reduced-motion: reduce, as its change event last left it. */
 let reduced = false;
+let prefReduced = store("reduceEffects") === "1";
 if (typeof matchMedia === "function") {
 	const mq = matchMedia("(prefers-reduced-motion: reduce)");
 	reduced = mq.matches;
 	mq.addEventListener?.("change", (e) => { reduced = e.matches; });
 }
-/** The user asks for less motion (prefers-reduced-motion). */
-export const reducedMotion = (): boolean => reduced;
+const syncReducedClass = () => {
+	if (typeof document !== "undefined") document.documentElement.classList.toggle("reduce-effects", prefReduced);
+};
+/** The user asks for less motion, or turned effects off in Settings. */
+export const reducedMotion = (): boolean => reduced || prefReduced;
+/** Settings > Desktop: turn window effects and heavy blur off. */
+export function setReducedEffects(on: boolean): void {
+	prefReduced = on;
+	store("reduceEffects", on ? "1" : "0");
+	syncReducedClass();
+}
+/** Current "Reduce effects" preference (ignores the OS media query). */
+export const reducedEffectsPref = (): boolean => prefReduced;
+syncReducedClass();

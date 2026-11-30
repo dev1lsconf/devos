@@ -34,7 +34,7 @@ Also ensure embedded/cross-origin resources send compatible CORP/CORS headers wh
 Build-time (Vite) variables:
 
 - `VITE_BASE` — base path (`/` for Vercel/root, `/devos/` for GitHub Pages project path).
-- `VITE_DOCS_URL` — Docs window URL (default upstream engine docs).
+- `VITE_DOCS_URL` — Docs window URL (default: `https://github.com/dev1lsconf/devos#readme`; set to your published docs site when available).
 - `VITE_WISP_SERVERS` — comma-separated Wisp endpoints, e.g. `wss://wisp.example.com/`.
 - `VITE_ROUTE_OVERRIDES` — JSON object mapping guest hostnames to fetch-route bases, merged over defaults. Example: `VITE_ROUTE_OVERRIDES='{"deb.debian.org":"https://mirror.example.com/deb"}'`
 - `KW_WISP` — legacy/build-time Wisp list supported by `web/vite.config.ts` (`__KW_WISP__`).

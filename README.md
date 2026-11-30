@@ -53,7 +53,7 @@ Live: **https://dev1lsconf.github.io/devos/**
 devOS runs on the unkernel engine for WebAssembly Linux execution. For low-level engine/SDK/kernel details, use upstream references:
 
 - [pithings/unkernel](https://github.com/pithings/unkernel)
-- [docs.unkernel.dev](https://docs.unkernel.dev/)
+- [devOS docs](https://dev1lsconf.github.io/devos/docs/)
 
 Technical identifiers such as bundle names, build plumbing, runtime storage contracts, and mirror routes may remain upstream for compatibility. See [`docs/devos-branding.md`](docs/devos-branding.md).
 
