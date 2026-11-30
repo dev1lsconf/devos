@@ -113,13 +113,14 @@
 	const root = document.documentElement;
 	try {
 		const p = localStorage.getItem("kw.theme");
-		const theme = p === "light" || (p !== "dark" && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+		const theme = p === "light" || p === "hacker" ? p : (p !== "dark" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 		root.setAttribute("data-theme", theme);
-		document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
-		document.querySelector('meta[name="color-scheme"]').setAttribute("content", theme);
-		document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", theme === "light" ? "default" : "black");
+		const darkish = theme !== "light";
+		document.querySelector('meta[name="theme-color"]').setAttribute("content", darkish ? "#000000" : "#ffffff");
+		document.querySelector('meta[name="color-scheme"]').setAttribute("content", darkish ? "dark" : "light");
+		document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", darkish ? "black" : "default");
 		const t = localStorage.getItem("kw.termtheme");
-		root.setAttribute("data-term-theme", t === "light" || t === "dark" ? t : theme);
+		root.setAttribute("data-term-theme", t === "light" || t === "dark" || t === "hacker" ? t : theme);
 		root.setAttribute("data-term-glass", localStorage.getItem("kw.termglass") === "off" ? "off" : "on");
 		const h = JSON.parse(localStorage.getItem("kw.wallpaper-hint") || "null");
 		if (h && typeof h.css === "string") {

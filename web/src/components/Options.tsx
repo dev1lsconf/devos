@@ -494,6 +494,7 @@ export function Theme() {
 				<Radio id="opt-theme-auto" name="theme" value="auto" current={theme} label="Auto" />
 				<Radio id="opt-theme-dark" name="theme" value="dark" current={theme} label="Dark" />
 				<Radio id="opt-theme-light" name="theme" value="light" current={theme} label="Light" />
+				<Radio id="opt-theme-hacker" name="theme" value="hacker" current={theme} label="Hacker" detail="mono" />
 			</div>
 		</fieldset>
 	);
@@ -508,6 +509,7 @@ export function TermTheme() {
 				<Radio id="opt-termtheme-auto" name="termtheme" value="auto" current={termTheme} label="Auto" />
 				<Radio id="opt-termtheme-dark" name="termtheme" value="dark" current={termTheme} label="Dark" />
 				<Radio id="opt-termtheme-light" name="termtheme" value="light" current={termTheme} label="Light" />
+				<Radio id="opt-termtheme-hacker" name="termtheme" value="hacker" current={termTheme} label="Hacker" />
 			</div>
 		</fieldset>
 	);

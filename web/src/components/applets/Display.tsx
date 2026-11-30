@@ -42,11 +42,11 @@ import { bad, GlSection, gpuBar, loaded, VkSection } from "./Gpu.tsx";
 const ID = "display";
 
 type Theme = UiState["theme"];
-const THEMES: { id: Theme; label: string }[] = [{ id: "auto", label: "Auto" }, { id: "dark", label: "Dark" }, { id: "light", label: "Light" }];
+const THEMES: { id: Theme; label: string }[] = [{ id: "auto", label: "Auto" }, { id: "dark", label: "Dark" }, { id: "light", label: "Light" }, { id: "hacker", label: "Hacker" }];
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** The theme in words: "Dark", or "Auto (dark)" while it follows the system. */
-const themeWords = (pref: Theme, shown: "dark" | "light") => (pref === "auto" ? `Auto (${shown})` : cap(pref));
+const themeWords = (pref: Theme, shown: UiState["shownTheme"]) => (pref === "auto" ? `Auto (${shown})` : cap(pref));
 
 /** The Display window is there and shown (not minimized). */
 const useDisplayShown = () => useWm((s) => { const w = s.windows.find((x) => x.id === DISPLAY_WIN); return !!w && isVisible(w, s); });

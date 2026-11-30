@@ -36,12 +36,13 @@ export const DOCS_URL = "https://docs.unkernel.dev/";
 const THEME = {
 	dark: { m: "d", bg: "#000000", fg: "#ededed", c: "rgb(255 255 255 / 4%)", mu: "#1a1a1a", muf: "#a1a1a1", bd: "#242424", p: "#52a8ff", pf: "#000000", br: "#52a8ff", r: "0.5rem" },
 	light: { m: "l", bg: "#ffffff", fg: "#171717", c: "rgb(0 0 0 / 4%)", mu: "#f2f2f2", muf: "#525252", bd: "#ebebeb", p: "#0068d6", pf: "#ffffff", br: "#0068d6", r: "0.5rem" },
+	hacker: { m: "d", bg: "#000000", fg: "#f2f2f2", c: "rgb(255 255 255 / 3%)", mu: "#0f0f0f", muf: "#b3b3b3", bd: "#333333", p: "#ffffff", pf: "#000000", br: "#ffffff", r: "0.125rem" },
 };
 const payload = (theme: object) => btoa(JSON.stringify(theme)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 /** Each THEME as undocs' base64url payload: the fragment after `#~`, and the message's `theme`. */
-export const DOCS_THEME = { dark: payload(THEME.dark), light: payload(THEME.light) };
+export const DOCS_THEME = { dark: payload(THEME.dark), light: payload(THEME.light), hacker: payload(THEME.hacker) };
 /** DOCS_URL with a THEME as its fragment, one per page theme: what the iframe loads. */
-export const DOCS_EMBED_URL = { dark: `${DOCS_URL}#~${DOCS_THEME.dark}`, light: `${DOCS_URL}#~${DOCS_THEME.light}` };
+export const DOCS_EMBED_URL = { dark: `${DOCS_URL}#~${DOCS_THEME.dark}`, light: `${DOCS_URL}#~${DOCS_THEME.light}`, hacker: `${DOCS_URL}#~${DOCS_THEME.hacker}` };
 /** The window's WM id (its body's root is #docs). */
 export const DOCS_WIN = "docs";
 /** Its Dock tile's element id while it is open. */

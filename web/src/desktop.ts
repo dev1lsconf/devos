@@ -91,6 +91,9 @@ export const PRESETS: Preset[] = [
 	{ id: "dusk", name: "Dusk", css: "linear-gradient(160deg, #432150 0%, #1e1336 42%, #0a0912 100%)", luma: 0.08 },
 	{ id: "ember", name: "Ember", css: "radial-gradient(120% 85% at 85% 110%, #74300f 0%, #261108 50%, #070404 100%)", luma: 0.05 },
 	{ id: "forest", name: "Forest", css: "linear-gradient(170deg, #1a382f 0%, #0c1c17 50%, #040807 100%)", luma: 0.07 },
+	{ id: "mono-grid", name: "Mono Grid", css: "linear-gradient(rgb(255 255 255 / 6%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 6%) 1px, transparent 1px), linear-gradient(180deg, #0d0d0d 0%, #000 100%)", luma: 0.03 },
+	{ id: "scanline", name: "Scanline", css: "repeating-linear-gradient(180deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 4px), radial-gradient(120% 90% at 50% 0%, #161616 0%, #050505 60%, #000 100%)", luma: 0.04 },
+	{ id: "noir", name: "Noir", css: "radial-gradient(120% 80% at 50% -10%, #262626 0%, #0a0a0a 55%, #000 100%)", luma: 0.05 },
 	{ id: "black", name: "Black", css: "#000", luma: 0 },
 ];
 

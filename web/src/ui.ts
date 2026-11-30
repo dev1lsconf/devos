@@ -63,7 +63,7 @@ function reloadToResume(auto: boolean): void {
 const SUSPEND_TOAST_MS = 20000;
 
 const padLayout = (v: string | null): PadLayout => (v === "keys" ? v : "gamepad");
-const themePref = (v: string | null): UiState["theme"] => (v === "dark" || v === "light" ? v : "auto");
+const themePref = (v: string | null): UiState["theme"] => (v === "dark" || v === "light" || v === "hacker" ? v : "auto");
 const termGlassPref = (v: string | null): UiState["termGlass"] => (v === "off" ? v : "on");
 
 interface BrowserInfo { name: string; v: number; ios?: boolean }
@@ -197,9 +197,10 @@ export function createUi(cfg: Config) {
 		const theme = pref === "auto" ? (lightScheme.matches ? "light" : "dark") : pref;
 		document.documentElement.dataset.theme = theme;
 		$.set({ shownTheme: theme });
-		document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
-		document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme);
-		document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", theme === "light" ? "default" : "black");
+		const darkish = theme !== "light";
+		document.querySelector('meta[name="theme-color"]')?.setAttribute("content", darkish ? "#000000" : "#ffffff");
+		document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", darkish ? "dark" : "light");
+		document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", darkish ? "black" : "default");
 		showTermTheme();
 	};
 	lightScheme.addEventListener("change", showTheme);

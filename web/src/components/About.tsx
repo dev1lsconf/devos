@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { openSection } from "../sysapps.ts";
 import { REPO, UPSTREAM_REPO } from "../config.ts";
 import { useStore } from "../store.ts";
-import { Triangle } from "./icons.tsx";
+/* (unused icon import removed) */
 
 const B = __KW_BUILD__;
 

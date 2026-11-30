@@ -194,10 +194,68 @@
 	--tone-gpu: #a16207;
 	--tone-vk: #c2410c;
 }
+:root[data-theme="hacker"] {
+	color-scheme: dark;
+	--font-sans: var(--font-mono);
+	--color-bg: #000;
+	--color-surface: #050505;
+	--color-hover: #0f0f0f;
+	--color-line: #1f1f1f;
+	--color-line-strong: #333;
+	--color-fg: #f2f2f2;
+	--color-muted: #b3b3b3;
+	--color-faint: #808080;
+	--color-ok: #d9d9d9;
+	--color-warn: #bfbfbf;
+	--color-err: #fff;
+	--color-off: #737373;
+	--color-accent: #fff;
+	--color-ink: #fff;
+	--tb-shadow: none;
+	--tb-solid: rgb(0 0 0 / 96%);
+	--tb-plate: rgb(0 0 0 / 55%);
+	--tb-plate-blur: none;
+	--glass-bg: rgb(0 0 0 / 82%);
+	--glass-blur: none;
+	--glass-border: #2e2e2e #242424 #1a1a1a;
+	--glass-sheen: none;
+	--glass-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
+	--hud-bg: rgb(0 0 0 / 92%);
+	--hud-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 18px 48px rgb(0 0 0 / 70%);
+	--alert-bg: #050505;
+	--alert-border: #333;
+	--alert-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 24px 64px rgb(0 0 0 / 75%);
+	--alert-dim: rgb(0 0 0 / 55%);
+	--popover-bg: rgb(0 0 0 / 94%);
+	--popover-blur: none;
+	--popover-border: #333;
+	--popover-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 12px 36px rgb(0 0 0 / 70%);
+	--wm-border: #242424;
+	--wm-border-focus: #4d4d4d;
+	--wm-shadow: 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
+	--wm-shadow-focus: 0 0 0 1px rgb(255 255 255 / 12%), 0 22px 64px rgb(0 0 0 / 80%);
+	--wm-title-bg: #050505;
+	--wm-title-bg-focus: #0a0a0a;
+	--wm-title-line: #242424;
+	--wm-snap-bg: rgb(255 255 255 / 8%);
+	--wm-snap-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 16px 48px rgb(0 0 0 / 45%);
+	--dock-face-bg: rgb(255 255 255 / 3%);
+	--dock-label-shadow: none;
+	--line-hover: #666;
+	--launcher-dim: rgb(0 0 0 / 72%);
+	--launcher-panel: rgb(0 0 0 / 88%);
+	--launcher-panel-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 24px 80px rgb(0 0 0 / 75%);
+	--tone-mem: #d9d9d9;
+	--tone-disk: #bfbfbf;
+	--tone-net: #f2f2f2;
+	--tone-gpu: #a6a6a6;
+	--tone-vk: #ccc;
+}
 /* No backdrop blur: the tints alone, nearly opaque. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	:root { --glass-bg: rgb(18 18 18 / 94%); --hud-bg: rgb(18 18 18 / 95%); --tb-plate: rgb(0 0 0 / 45%); --popover-bg: rgb(12 12 12); }
 	:root[data-theme="light"] { --glass-bg: rgb(250 250 250 / 94%); --hud-bg: rgb(250 250 250 / 95%); --popover-bg: rgb(252 252 252); }
+	:root[data-theme="hacker"] { --glass-bg: rgb(0 0 0 / 96%); --hud-bg: rgb(0 0 0 / 97%); --tb-plate: rgb(0 0 0 / 70%); --popover-bg: rgb(0 0 0 / 98%); }
 }
 /* A macOS window outside fullscreen (main.tsx): its bottom corners are round. */
 :root.mac-window { --sc: 8px; }
@@ -279,6 +337,23 @@
 		-webkit-backdrop-filter: var(--popover-blur); backdrop-filter: var(--popover-blur);
 		box-shadow: var(--popover-shadow);
 	}
+	:root[data-theme="hacker"] .btn,
+	:root[data-theme="hacker"] .field,
+	:root[data-theme="hacker"] .btn-alert,
+	:root[data-theme="hacker"] .popover,
+	:root[data-theme="hacker"] .hud-k,
+	:root[data-theme="hacker"] .alert,
+	:root[data-theme="hacker"] .toast,
+	:root[data-theme="hacker"] .wm-win { border-radius: 2px; }
+	:root[data-theme="hacker"] .btn {
+		border-color: var(--color-line-strong); background: rgb(255 255 255 / 3%); text-transform: uppercase; letter-spacing: .04em;
+	}
+	:root[data-theme="hacker"] .btn:hover { background: rgb(255 255 255 / 10%); }
+	:root[data-theme="hacker"] .btn:active { background: rgb(255 255 255 / 14%); }
+	:root[data-theme="hacker"] .btn-primary { background: var(--color-fg); color: #000; border-color: var(--color-fg); }
+	:root[data-theme="hacker"] .field { background: #000; }
+	:root[data-theme="hacker"] .alert,
+	:root[data-theme="hacker"] .toast { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), 0 24px 64px rgb(0 0 0 / 75%); }
 	/* Inputs, selects and text areas: rounded, a faint tint, the accent's ring when focused; their text in mono. */
 	.field {
 		@apply rounded-lg border border-ink/12 bg-ink/4 font-mono text-fg transition-[border-color,box-shadow] outline-none placeholder:text-faint;
@@ -517,8 +592,18 @@
 	--term-color-8: #57606a; --term-color-9: #a40e26; --term-color-10: #1a7f37; --term-color-11: #633c01;
 	--term-color-12: #218bff; --term-color-13: #a475f9; --term-color-14: #3192aa; --term-color-15: #8c959f;
 }
+:root[data-term-theme="hacker"] #workspace .wterm {
+	color-scheme: dark; scrollbar-color: #4d4d4d transparent;
+	--term-fg: #e6e6e6; --term-bg: #000; --term-cursor: #fff;
+	--term-selection-bg: rgb(255 255 255 / 22%);
+	--term-color-0: #000000; --term-color-1: #8c8c8c; --term-color-2: #bfbfbf; --term-color-3: #999999;
+	--term-color-4: #d9d9d9; --term-color-5: #a6a6a6; --term-color-6: #cccccc; --term-color-7: #e6e6e6;
+	--term-color-8: #666666; --term-color-9: #b3b3b3; --term-color-10: #f2f2f2; --term-color-11: #cccccc;
+	--term-color-12: #ffffff; --term-color-13: #d9d9d9; --term-color-14: #f2f2f2; --term-color-15: #ffffff;
+}
 :root[data-term-theme="dark"] .wm-body[data-app="terminal"] { background: #000; }
 :root[data-term-theme="light"] .wm-body[data-app="terminal"] { background: #fff; }
+:root[data-term-theme="hacker"] .wm-body[data-app="terminal"] { background: #000; }
 /* A Terminal window's content is glass, focused or not: the desktop and the
    windows behind show through the terminal, blurred. Only the content: the
    border, the title bar and the tab strip stay solid. Not maximized ones
@@ -532,9 +617,11 @@
 }
 #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] .wterm { background: transparent; }
 :root[data-term-theme="light"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] { background: rgb(255 255 255 / 72%); }
+:root[data-term-theme="hacker"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] { background: rgb(0 0 0 / 78%); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-term-glass="off"] #app:not(.compact) .wm-win:not([data-max]):has(> .wm-body[data-app="terminal"]) { background: var(--color-surface); }
 :root[data-term-glass="off"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-term-glass="off"][data-term-theme="light"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] { background: #fff; }
+:root[data-term-glass="off"][data-term-theme="hacker"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] { background: #000; }
 :root[data-term-glass="off"] #app:not(.compact) .wm-win:not([data-max]) > .wm-body[data-app="terminal"] .wterm { background: var(--term-app-bg, var(--term-bg)); }
 .wm-win, .wm-title, .wm-strip, .wm-body { transition: background-color 0.18s; }
 @media (prefers-reduced-motion: reduce) { .wm-win, .wm-title, .wm-strip, .wm-body { transition: none; } }
