@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The top bar (#topbar), as waybar draws it: a thin solid strip across the
-// top of the page (style.css: --tb-h, over the top safe area, opaque with a
-// hairline under it over any wallpaper). The workspace (#workspace,
-// Workspace.tsx) starts below it (--tb-space). Left to right:
+// The top bar (#topbar), as waybar draws it: the page's one bar, a thin
+// solid strip across the top (style.css: --tb-h, over the top safe area,
+// opaque with a hairline under it over any wallpaper). The workspace
+// (#workspace, Workspace.tsx) starts below it (--tb-space). Left to right:
+// the focused app's menu, the launcher, the pinned apps and the window tiles
+// (components/Dock.tsx, rendered in the bar here, so there is no strip at
+// the bottom), then the status items and the Control Center on the right.
 // - the current app, one control (what macOS's Apple menu has is in the
 //   Control Center): its icon (AppIcon: its Dock tile's icon, wm.ts meta,
 //   on its colours when it has them), then the focused window's app, its
@@ -72,7 +75,7 @@ import { toggleSection, useFocusedSection } from "../sysapps.ts";
 import { keyFor, type CommandId } from "../keys.ts";
 import { useStore } from "../store.ts";
 import { windowItems } from "../winmenu.tsx";
-import { dockHides, useWm, type WmWindow } from "../wm.ts";
+import { useWm, type WmWindow } from "../wm.ts";
 import type { AppletItemProps } from "./applets/Applet.tsx";
 import { BluetoothItem, BluetoothPanel } from "./applets/Bluetooth.tsx";
 import { CpuItem, CpuPanel } from "./applets/Cpu.tsx";
@@ -87,6 +90,7 @@ import { TransfersItem, TransfersPanel } from "./applets/Transfers.tsx";
 import { UsbItem, UsbPanel } from "./applets/Usb.tsx";
 import { BootSlot } from "./BootIndicator.tsx";
 import { ControlCenter, type CcClose, type PopoverProps } from "./ControlCenter.tsx";
+import { Dock } from "./Dock.tsx";
 import { ControlIcon, ErrIcon, Mark, MetaIcon } from "./icons.tsx";
 import { KeyHint, withKey } from "./KeyHint.tsx";
 import { Menu, type MenuClose, type MenuEntry } from "./Menu.tsx";
@@ -202,7 +206,6 @@ export function TopBar() {
 	const errors = useStore((s) => s.errors.length);
 	const section = useFocusedSection();
 	const win = useWm((s) => s.windows.find((w) => w.id === s.focused));
-	const dark = useWm(dockHides);
 
 	const bar = useRef<HTMLElement>(null);
 	/** In the bar, or in a menu or a popover (Menu.tsx and ControlCenter.tsx render them in <body>). */
@@ -301,7 +304,7 @@ export function TopBar() {
 	const app = win && appOf(win);
 
 	return (
-		<header id="topbar" ref={bar} data-dark={dark || undefined} aria-label="Menu bar">
+		<header id="topbar" ref={bar} aria-label="Bar">
 			<nav aria-label="Menus" className="tb-left">
 				<BootSlot>
 					{win && app ? (
@@ -314,6 +317,7 @@ export function TopBar() {
 					) : <span className="tb-app tb-btn pointer-events-none font-semibold"><Mark size={16} /><span className="truncate">Desktop</span></span>}
 				</BootSlot>
 			</nav>
+			<Dock />
 			<div role="group" aria-label="Status" className="tb-right"
 				onPointerOver={(e) => { if (e.pointerType === "mouse") hover(itemView(e.target)); }}
 				onPointerLeave={(e) => { if (e.pointerType === "mouse") hover(null); }}>

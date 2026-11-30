@@ -1,9 +1,9 @@
 # The browser page (`web/`)
 
-A static page in the manner of a macOS desktop, drawn in the DOM: windows
-(the page's own window manager) on a wallpaper, a Dock at the bottom, a
-transparent top bar (menus, resource meters, the Control Center) and a
-launcher with the apps in folders. The kernel's console and the other
+A static page drawn in the DOM as a Linux desktop: windows (the page's own
+window manager) on a wallpaper, one solid bar at the top (menus, the app and
+window tiles, resource meters, the Control Center) and a launcher with the
+apps in folders. The kernel's console and the other
 terminals ([wterm](https://wterm.dev/); more sessions over vsock) are
 tabs of Terminal windows; the guest's display, the guest preview
 (Browser), Settings and System, an app's installer and the guest's
@@ -17,7 +17,7 @@ users.
 `web/index.html`: the inline error bootstrap, the wallpaper's first paint
 (from localStorage `kw.wallpaper-hint`, before any module runs) and a
 static copy of the desktop as App.tsx first draws it (the console's
-window, the Dock, the top bar with the boot indicator), which React
+window, the top bar with the boot indicator), which React
 replaces in the same frame. In `web/src/` (most files are described at
 their top):
 
@@ -312,15 +312,14 @@ deploying the page needs no kernel toolchain.
   `open` while their window shows), the options' `#opt-*`, `#confirm`,
   `#keys`, `#fb-layer`, `#wl-desktop`. Keep them working.
 - Safe areas are the CSS variables `--st`, `--sr`, `--sb`, `--sl` (style.css). On iOS,
-  `--sb` is three quarters of the bottom inset: the Dock's tiles sit that far above the
-  bottom edge, its bar going on under the home indicator, and its ends move in
-  by `--sc` (half the bottom inset) for the round corners. While the on-screen keyboard
-  is up (`App.tsx` sets `kb` on the root when the visual viewport is well below the
-  layout viewport) both are 0 and the top bar and the Dock are hidden (the key bar
-  stays). In an iOS home screen app `--st` is 24 px more than the top inset: iOS fades
+  `--sb` is three quarters of the bottom inset: the photo credit sits that far above the
+  bottom edge, and `--sc` (half the bottom inset) keeps content off the round corners.
+  While the on-screen keyboard is up (`App.tsx` sets `kb` on the root when the visual
+  viewport is well below the layout viewport) both are 0 and the top bar, the tiles in it
+  included, is hidden (the key bar stays). In an iOS home screen app `--st` is 24 px more than the top inset: iOS fades
   the page's top 20 px or so there.
   On macOS outside fullscreen, `main.tsx` sets `mac-window` on the root and `--sc` is
-  8 px, for the window's round bottom corners, which the Dock would run into.
+  8 px, for the window's round bottom corners at the screen's edge.
   In a home screen app (standalone) `App.tsx` sizes `#app` to the layout viewport's height
   unless the keyboard is up (the visual viewport can stay short after it closed). The
   status bar style is `black`, or `default` (white) in the light theme (index.html's
@@ -766,16 +765,13 @@ deploying the page needs no kernel toolchain.
   the top one that is not minimized. A minimized window keeps its box
   (visibility, inert), so a terminal keeps its grid and its size and the
   API reads it as before.
-- The workspace (`#workspace`, in `#desktop`) is the area between the top
-  bar and the Dock, inside the safe areas. Compact mode (phones,
-  `KW.config.mobile`, and viewports below 640 px, `COMPACT_PX` in
-  Workspace.tsx): every window is drawn maximized with a slim strip for
-  its title, only the top one shows, and the Dock is the switcher, a lower
-  bar across the page; the geometry is kept for when the viewport widens.
-  Outside it, while a maximized window is shown (`dockHides()` in wm.ts) the
-  Dock hides itself and the workspace goes on to the page's bottom; the
-  pointer at the bottom edge (`#dock-edge`, `useReveal` in Dock.tsx) brings
-  it back over the windows.
+- The workspace (`#workspace`, in `#desktop`) is the area below the top
+  bar, inside the safe areas: the bar's tiles are in it, so nothing else
+  takes room at the bottom. Compact mode (phones, `KW.config.mobile`, and
+  viewports below 640 px, `COMPACT_PX` in Workspace.tsx): every window is
+  drawn maximized with a slim strip for its title, only the top one shows
+  and the tiles in the bar are the switcher; the geometry is kept for when
+  the viewport widens.
 - Snapping (`wmsnap.ts`): a window dragged by its title bar to the
   workspace's sides or corners tiles to a half or a quarter (to the top
   edge: maximized), with a preview under it (SnapPreview.tsx); Ctrl-A and
@@ -801,7 +797,8 @@ deploying the page needs no kernel toolchain.
   Ctrl-A N, or a right click, Shift-click or long press on +, into a new
   one. A Terminal window whose only tab is a terminal app's terminal is
   shown as that app (its icon and title on the Dock and the top bar).
-- Dock (`Dock.tsx`, whose header lists its ids): the launcher
+- Dock (`Dock.tsx`, whose header lists its ids, rendered in the top bar
+  (`#dock`) by TopBar.tsx between the app menu and the applets): the launcher
   (`#dock-launcher`), the pinned apps and groups (`#dock-group-<id>`,
   `#dock-settings`; a pinned tile has its window's id where it stands for
   one, `#dock-terminal-1` for Terminal, else `#dock-app-<id>`), then a
@@ -816,10 +813,9 @@ deploying the page needs no kernel toolchain.
   shown. A pinned app's tile stands for its window (`appwindows.ts`
   `windowApp()`: a page app's own window, a terminal app's Terminal or
   Wayland window, its installer), which then has no tile of its own; a
-  pinned group's tile opens its apps in a stack above it (DockStack.tsx,
-  `#dock-stack`: a macOS Grid stack, the group's title over its apps on
-  a panel of the Dock's glass with a notch pointing at the tile, growing
-  out of it). A mouse resting on a group's tile (within 5 px) for 500 ms
+  pinned group's tile opens its apps in a stack under it (DockStack.tsx,
+  `#dock-stack`: the group's title over its apps on a flat panel with a
+  notch pointing up at the tile, growing from it). A mouse resting on a group's tile (within 5 px) for 500 ms
   opens its stack without moving the focus, and with one open, resting on
   another group's tile for 130 ms switches to it (500 ms on the way from a
   tile to its stack); it closes 300 ms after the pointer has left the tile
@@ -827,17 +823,16 @@ deploying the page needs no kernel toolchain.
   it pinned (or pins a hovered one) until a click on the tile, a press
   elsewhere or Esc; a tap (touch, a pen) and Enter or Space toggle it as a
   click does, the keyboard's putting the focus in it. A tile's menu or the
-  launcher closes it (Dock.tsx's header has the rules). Tiles magnify under
-  a mouse and show a label above them at once (`#dock-label`: the name,
+  launcher closes it (Dock.tsx's header has the rules). Tiles never magnify
+  and show a label under them at once (`#dock-label`: the name,
   the state, the key; no native tooltip; a group's tile shows its stack
   instead), a running dot (busy faint, error red) and an install's bar. A
   click shows a window, or minimizes the focused one (not in compact
   mode); a right click, a long press or Shift-F10 opens the tile's menu
   (`winmenu.tsx` `windowItems()`, the same items as the top bar's app
   menu). The tiles scroll sideways when they do not fit.
-- Top bar (`TopBar.tsx`, `#topbar`): no background over the wallpaper,
-  nearly opaque while a maximized window is shown (`data-dark`) and in
-  compact mode. The current app, one control (its icon, as
+- Top bar (`TopBar.tsx`, `#topbar`): one solid strip with a hairline under
+  it, in every theme and over any wallpaper. The current app, one control (its icon, as
   on its Dock tile, the focused window's `meta` title, then its own title
   in a quieter tone; unkernel's mark and "Desktop" with none), a menu of
   the window's items (`#tb-app`), and in its place until user space prints the
@@ -856,16 +851,13 @@ deploying the page needs no kernel toolchain.
   Transfers (`#tb-transfers`, only while one runs or finished lately),
   then the Control Center's item (`#tb-status`, `#tb-status-label`). The
   resource items are an icon and a slim bar (amber from 85 %, red from
-  95 %, the figures in the tooltip). The right side sits on a plate over
-  the wallpaper (`.tb-right::before`: a tint, `--tb-plate`, over a backdrop
-  blur; a light tint with dark icons over a light wallpaper; none while the
-  bar is solid), its icons at full strength, 16 px, strokes a little
-  heavier. The bar always shows.
+  95 %, the figures in the tooltip). The bar is solid, so the right side
+  needs no plate of its own: its icons at full strength, 16 px, strokes a
+  little heavier. The bar always shows.
 - The bar's popovers (`ControlCenter.tsx` `BarPopover`, `data-tb-pop`,
   which `TopBar.tsx` and `focus.ts` look for): the Control Center or one
-  applet's panel at a time, lightly glassy as the menus are (`.popover`:
-  the `--popover-*` tokens, a nearly opaque tint over a backdrop blur,
-  solid without backdrop-filter). Every item opens its own the same way: under
+  applet's panel at a time, flat as the menus are (`.popover`: the
+  `--popover-*` tokens, a nearly opaque tint and a hairline edge, no blur). Every item opens its own the same way: under
   the mouse after 130 ms (`HOVER_DELAY`; a sweep across the bar opens
   nothing), gone 300 ms after the mouse has left the items and the popover;
   with one open, the mouse on another item switches at once; a click or

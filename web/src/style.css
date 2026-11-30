@@ -52,22 +52,21 @@
 	color-scheme: dark;
 	--sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
 	--st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-	/* The Dock's strip height (the workspace ends above it), without the bottom safe area (#app.compact below: lower). */
-	--dock-h: 60px;
-	/* Extra side padding of the Dock where the screen's or window's bottom corners are round (iOS and macOS, below). */
+	/* Extra padding of the Dock where the screen's or window's bottom corners are round (iOS and macOS, below). */
 	--sc: 0px;
-	/* The Dock's tiles; the window title bar, its compact strip, the resize
+	/* The bar's app and window tiles; the window title bar, its compact strip, the resize
 	   edges' width (components/Window.tsx) and the title buttons' width. */
-	--dock-tile: 40px;
+	--dock-tile: 24px;
 	--wm-title: 34px;
 	--wm-strip: 30px;
 	--wm-edge: 8px;
 	--wm-btn: 30px;
-	/* The top bar (#topbar below): its height; the space the workspace leaves
-	   for it (none while the on-screen keyboard is up); the shadow of its text
-	   and icons; its status cluster's padding and gap; the plate under the
-	   status cluster over the wallpaper (a flat tint, no blur). */
-	--tb-h: 30px;
+	/* The one bar at the top (#topbar below, in the manner of waybar): it holds
+	   the app menu and the launcher, the pinned apps and the window tiles
+	   (#dock) and the applets, so it is tall enough for a tile and its running
+	   dot. The space the workspace leaves for it (none while the on-screen
+	   keyboard is up); its status cluster's padding and gap. */
+	--tb-h: 36px;
 	--tb-space: var(--tb-h);
 	--tb-shadow: none;
 	--tb-pad: 5px;
@@ -273,7 +272,7 @@
 	:root {
 		--hit: 40px; --hit-pad: 14px;
 		--wm-title: 40px; --wm-strip: 34px; --wm-edge: 14px; --wm-btn: var(--hit);
-		--tb-h: 34px;
+		--tb-h: 48px; --dock-tile: 36px;
 	}
 }
 
@@ -447,12 +446,11 @@
    Not selectable: a long press on the empty desktop would otherwise select
    it, the only text there. */
 .wp-credit {
-	position: absolute; right: 10px; bottom: 6px; z-index: var(--z-credit); max-width: 40%;
+	position: fixed; right: calc(10px + var(--sr)); bottom: calc(6px + var(--sb)); z-index: var(--z-credit); max-width: 40%;
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 	font-size: 10.5px; line-height: 1.3; color: rgb(255 255 255 / 38%); text-decoration: none;
 	transition: color .15s; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
 }
-#dock > .wp-credit { right: calc(10px + var(--sr)); bottom: calc(6px + var(--sb)); max-width: 20%; }
 .wp-credit:hover, .wp-credit:focus-visible { color: rgb(255 255 255 / 80%); }
 :root[data-wallpaper="light"] .wp-credit { color: rgb(0 0 0 / 42%); }
 :root[data-wallpaper="light"] .wp-credit:hover, :root[data-wallpaper="light"] .wp-credit:focus-visible { color: rgb(0 0 0 / 78%); }
@@ -696,65 +694,35 @@
 /* The bar is solid in every theme, so its text takes the theme's own
    colours: no per-wallpaper or per-theme overrides are needed for it. */
 
-/* ---- the Dock (components/Dock.tsx): its strip (#dock) ends the workspace;
-   a solid taskbar across the bottom, with the tiles centered on it. */
+/* ---- the Dock (components/Dock.tsx): the app and window tiles, in the top
+   bar (#topbar above), after the focused app's menu and before the applets.
+   There is no strip at the bottom: the workspace ends at the bar, so nothing
+   hides, slides or magnifies. */
 #dock {
-	height: calc(var(--dock-h) + var(--sb));
-	padding: 0 0 var(--sb) 0;
-	font-size: 12px; line-height: 1;
+	position: relative; display: flex; align-items: center; flex: 1 1 0; min-width: 0; height: 100%;
+	margin-inline: 4px 8px; padding: 0; font-size: 12px; line-height: 1;
 }
-/* The on-screen keyboard is up (App.tsx): the windows get the Dock's height (the key bar stays). */
-:root.kb #dock, :root.kb #dock-edge { display: none; }
-/* A maximized window is shown (data-auto, Dock.tsx useReveal): the Dock is out
-   of the flow, so the workspace has its strip, and over the windows, hidden
-   below the page (data-hidden; its shadow too) until the pointer is at the
-   page's bottom edge (#dock-edge, under the pill). Only the pill takes the
-   pointer then. `translate`, which slideOffset() there reads. */
-#dock { transition: translate .22s cubic-bezier(.2, .8, .2, 1); }
-#dock[data-auto] { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
-#dock[data-auto] > .dock-pill { pointer-events: auto; }
-#dock[data-auto] > .wp-credit { display: none; }
-#dock[data-hidden] { translate: 0 calc(100% + 40px); }
-#dock-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; touch-action: none; }
-@media (any-pointer: coarse) { #dock-edge { height: 14px; } }
-/* The taskbar: a solid strip across the whole bottom edge (the glass tokens
-   give it the flat tint and hairline top edge), the tiles centered on it. Its
-   layer is its own under the tiles (::before), so the menus inside it cover
-   the page behind rather than only the bar. The padding includes the edge's
-   1 px. */
+/* The tiles on the bar's own surface: no panel of their own. */
 .dock-pill {
 	position: relative; isolation: isolate;
-	display: flex; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; max-width: 100%;
-	width: 100%; padding: 7px 7px 1px; border-radius: 0;
-}
-.dock-pill::before {
-	content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; pointer-events: none;
-	left: calc(-1 * var(--grow-l, 0px)); right: calc(-1 * var(--grow-r, 0px));
-	border-top: 1px solid var(--color-line); border-radius: inherit;
-	background: var(--glass-bg);
-	box-shadow: var(--glass-shadow);
-	transition: left .14s ease-out, right .14s ease-out;
+	display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
+	padding: 0; border-radius: 0;
 }
 /* The window tiles scroll sideways only while they do not fit (data-scroll:
-   Dock.tsx useScrollFlag); otherwise nothing clips a magnified tile. */
+   Dock.tsx useScrollFlag), so the bar never wraps. */
 .dock-apps { display: flex; align-items: flex-start; gap: 4px; min-width: 0; scrollbar-width: none; }
 .dock-apps[data-scroll] { overflow-x: auto; }
 .dock-apps::-webkit-scrollbar { display: none; }
 .dock-sep {
-	flex: none; align-self: flex-start; width: 1px; height: calc(var(--dock-tile) - 12px); margin: 6px 3px 0;
+	flex: none; width: 1px; height: calc(var(--dock-tile) - 6px); margin: 0 3px;
 	background: --alpha(var(--color-ink) / 16%); box-shadow: 1px 0 0 --alpha(var(--color-bg) / 22%);
 }
-/* Magnification (Dock.tsx useMagnify): every item moves aside by --mx, a tile
-   grows by --m from its bottom edge (its dot, badge, hint and ring with it).
-   Nothing else scales a tile up (focus, a press): a scrolling strip would
-   clip it, so the other states stay within the face. */
-.dock-pill > :not(.dock-apps), .dock-apps > * { transform: translateX(var(--mx, 0px)); transition: transform .14s ease-out, opacity .3s ease-out; }
-.dock-pill .dock-tile { transform: translateX(var(--mx, 0px)) scale(var(--m, 1)); transform-origin: 50% 100%; }
-/* A tile: the face, then a row for the running dot. The face is a faint
-   glass, so its icon (with a soft shadow) reads over a bright page as well
-   as over the wallpaper; hovered or pressed (its window has the focus), a
-   flat grey tint (lighter than the wallpaper, darker than a bright page)
-   and a stronger edge, the face's own size. */
+/* No magnification (Dock.tsx magnifies() is false): the vars remain only so
+   the machinery can clear them, and no tile ever scales. */
+.dock-pill > :not(.dock-apps), .dock-apps > * { transition: opacity .3s ease-out; }
+/* A tile: the face, then a row for the running dot. The face is a flat
+   square on the bar; hovered or pressed (its window has the focus), a
+   stronger grey tint and edge, the face's own size. */
 /* A long press opens the tile's menu (Dock.tsx useTileMenu), not iOS's callout. */
 .dock-tile { width: var(--dock-tile); height: calc(var(--dock-tile) + 7px); color: var(--color-fg); -webkit-touch-callout: none; }
 .dock-face {
@@ -797,19 +765,17 @@
 /* No pinned or window tiles: the strip goes, and the separator after it. */
 .dock-apps:empty { display: none; }
 .dock-apps:empty + .dock-sep { display: none; }
-/* Compact mode (phones, narrow viewports): a lower bar across the page, its
-   glass on to the bottom edge (under the home indicator), the tiles centered;
-   a tile's target stays wider than its face. */
-#app.compact { --dock-h: 46px; --dock-tile: 34px; }
-#app.compact #dock { padding: 0; }
-#app.compact .dock-pill {
-	width: 100%; height: 100%; justify-content: center; border-radius: 0;
-	padding: 4px max(8px, var(--sr), var(--sc)) var(--sb) max(8px, var(--sl), var(--sc));
-}
-#app.compact .dock-pill::before { left: 0; right: 0; border-width: 1px 0 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%); }
+/* Compact mode (phones, narrow viewports): the same bar, with tiles wider
+   than their faces so a thumb reaches them, and the app's title capped so the
+   tiles get the room (the bar carries everything here). */
+#app.compact { --tb-h: 46px; --dock-tile: 34px; }
+#app.compact #dock { margin-inline: 2px 6px; flex: 1 1 auto; }
+#app.compact .tb-left { max-width: 32vw; }
+/* Compact: a maximized window shows its own title strip, so the bar's app
+   menu gives its room to the tiles (the boot indicator keeps its slot). */
+#app.compact .tb-app { display: none; }
 #app.compact :is(.dock-pill, .dock-apps) { gap: 2px; }
 #app.compact .dock-tile { width: 40px; }
-#app.compact .dock-face { margin-inline: auto; border-radius: 10px; }
 #app.compact .dock-disc { width: 84%; height: 84%; }
 /* The running dot, with a faint rim of the other tone so it shows over any page. */
 .dock-dot { position: absolute; bottom: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: --alpha(var(--color-ink) / 80%); box-shadow: 0 0 0 1px --alpha(var(--color-bg) / 30%); }
@@ -817,12 +783,11 @@
 .dock-dot[data-dot="busy"] { background: var(--color-faint); animation: dock-busy 1s ease-in-out infinite alternate; }
 .dock-dot[data-dot="error"] { background: var(--color-err); }
 @keyframes dock-busy { to { opacity: .3; } }
-/* A tile's label (Dock.tsx useDockLabel), as macOS names a Dock icon: one
-   line over the tile, flat and solid (no glass, unlike the menus), its name, then
-   its state and key in a quieter tone (that part gives way first, then the
-   name ellipsises). In the Dock's root, outside the strip that clips while
-   it scrolls; z-index 1 in #app is over the windows (the workspace is
-   isolated) and under the menus (in <body>). Placed by a transform; no
+/* A tile's label (Dock.tsx useDockLabel): one line under its tile, flat and
+   solid (no glass, unlike the menus), its name, then its state and key in a
+   quieter tone (that part gives way first, then the name ellipsises). In the
+   bar's Dock root, outside the strip that clips while it scrolls; over the
+   windows and under the menus (in <body>). Placed by a transform; no
    pointer, no focus. It fades in briefly when it appears, not when it moves
    to another tile, nor with reduced motion; none in compact mode. */
 #dock-label {
@@ -839,26 +804,26 @@
 #dock-label > span:empty { display: none; }
 #app.compact #dock-label { display: none; }
 @media (prefers-reduced-motion: reduce) { #dock-label[data-show] { transition: none; } }
-/* A group's stack (DockStack.tsx #dock-stack, in <body>), as a macOS Dock
-   stack: a rounded panel of the Dock's glass (its edge, sheen, blur and
-   shadows) under the HUD's denser tint, so the names read over a busy
-   terminal, and a notch under it pointing at the tile (--notch: its middle
-   from the panel's left), the same tint and blur of its own, its slanted
-   edges drawn by its svg. Both grow out of the notch's tip with a short
-   spring (scale and fade); not when it replaces another stack (data-quick),
-   nor with reduced motion (the last rule of this file). */
+/* A group's stack (DockStack.tsx #dock-stack, in <body>): a flat panel of
+   the HUD's tint so the names read over a busy terminal, and a notch toward
+   the tile (--notch: its middle from the panel's left), its slanted edges
+   drawn by its svg. Both grow out of the notch's tip with a short spring
+   (scale and fade); not when it replaces another stack (data-quick), nor
+   with reduced motion (the last rule of this file). data-below: the tile is
+   in the top bar, so the stack stands under it, the notch first and up. */
 .dock-stack-panel {
 	border: 1px solid; border-color: var(--glass-border); border-radius: 6px;
 	background: var(--hud-bg);
 	box-shadow: var(--glass-shadow);
-	transform-origin: var(--notch) calc(100% + 8px);
+	transform-origin: var(--notch) -8px;
 }
 .dock-stack-notch {
-	position: absolute; top: calc(100% - 1px); left: calc(var(--notch) - 9px); width: 18px;
-	clip-path: polygon(0 0, 100% 0, 50% 100%);
+	position: absolute; top: auto; bottom: calc(100% - 1px); left: calc(var(--notch) - 9px); width: 18px;
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
 	background: var(--hud-bg);
-	transform-origin: 50% 100%;
+	transform-origin: 50% 0;
 }
+.dock-stack-notch > svg { transform: rotate(180deg); }
 .dock-stack-notch > svg { display: block; width: 100%; height: 100%; fill: none; stroke: --alpha(var(--color-ink) / 11%); stroke-width: 2; }
 .dock-stack-panel, .dock-stack-notch { animation: dock-stack-in .26s cubic-bezier(.3, 1.3, .55, 1) both; }
 .dock-stack[data-quick] > * { animation: none; }

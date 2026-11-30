@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
 // The page: the desktop (#desktop: its workspace, Workspace.tsx, holds the window manager's
 // windows: the terminals, the guest preview's Browser window, wm.ts) on the
-// wallpaper (Wallpaper.tsx, under everything in #app), the top bar (TopBar.tsx: the menus, the status icons, the
-// clock), the key bar, the Dock at the bottom (Dock.tsx), the layer the guest's display window may
+// wallpaper (Wallpaper.tsx, under everything in #app), the top bar (TopBar.tsx: the menus, the app and
+// window tiles of Dock.tsx, the status icons, the clock), the key bar, the layer the guest's display window may
 // cover the page with on phones (Display.tsx), and over
 // them the paste dialog and the toast; the boot shows in the top bar
 // (BootIndicator.tsx) and in the console's window (#app's data-blank: its
@@ -19,7 +19,6 @@ import { installShortcuts } from "../keys.ts";
 import { ui$, useStore } from "../store.ts";
 import { terminalHasFocus } from "../termtabs.ts";
 import { useWm } from "../wm.ts";
-import { Dock } from "./Dock.tsx";
 import { Display } from "./Display.tsx";
 import { CommandPalette } from "./CommandPalette.tsx";
 import { Keys } from "./Keys.tsx";
@@ -60,10 +59,9 @@ export function App() {
 					<OtherTabCard />
 				</div>
 				<Keys />
-				<Dock />
 				{/* Across the top, over the desktop (and the Resume card); the workspace starts below it. */}
 				<TopBar />
-				{/* The Display window's content while it covers the whole page, the Dock and the top bar included (phones: rotated, full screen). */}
+				{/* The Display window's content while it covers the whole page, the top bar included (phones: rotated, full screen). */}
 				<Display />
 			</div>
 			{/* The system apps' content (portals into their windows: sysapps.ts). */}
@@ -94,7 +92,7 @@ function useViewport(app: RefObject<HTMLDivElement | null>) {
 	useEffect(() => {
 		const el = app.current!, bottom = trackBottom(document.getElementById("term")!), vv = visualViewport;
 		const apply = () => {
-			// The on-screen keyboard is up (not a pinch zoom, which also shrinks the visual viewport): style.css hides the top bar and the Dock.
+			// The on-screen keyboard is up (not a pinch zoom, which also shrinks the visual viewport): style.css hides the top bar, the tiles in it included.
 			document.documentElement.classList.toggle("kb", !!vv && Math.abs(vv.scale - 1) <= 0.01 && vv.height < document.documentElement.clientHeight - 120);
 			if (!vv || Math.abs(vv.scale - 1) > 0.01) { el.style.height = ""; el.style.top = ""; }
 			else {

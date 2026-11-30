@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
 // The Dock's stack (#dock-stack): the popover a pinned group's tile opens
-// (Dock.tsx, pins.ts), as a macOS Dock stack in its Grid view: the group's
-// title centred at the top over a grid of its apps' tiles (the launcher's
-// look, smaller: the app's gradient and glyph, its name, a running dot, an
-// install's bar), on a rounded panel of the Dock's material, translucent and
-// blurring what is behind it (style.css .dock-stack: the --glass-* tokens,
-// the HUD's darker tint), with a notch under it pointing at the tile. It
-// stands `top` px from the top of the viewport (the tile's top, as high as
-// the tile magnifies: Dock.tsx stackTop()), centred on the tile and kept EDGE
-// px inside the viewport, and follows the tile sideways while it moves (the
-// Dock's magnification, a frame per pointer move and a few after); under sm
-// (phones) a sheet across the page above the Dock. It grows out of the tile
+// (Dock.tsx, pins.ts): the group's title centred at the top over a grid of
+// its apps' tiles (the launcher's look, smaller: the app's gradient and
+// glyph, its name, a running dot, an install's bar), on a flat panel in the
+// HUD's tint (style.css .dock-stack), with a notch toward the tile. It stands
+// `top` px from the top of the viewport (its tile's bottom: Dock.tsx stackFrom()),
+// centred on the tile and kept EDGE px inside the viewport, and follows the
+// tile sideways while it moves. The tiles are in the top bar, so it hangs
+// under `top` (the notch first, pointing up); under sm (phones) a sheet
+// across the page. It grows out of the tile
 // with a short spring (scale and fade from the notch's tip), at once when it
 // replaces another stack (`quick`) or with reduced motion. Portaled to <body>
 // at the menus' layer (--z-menu); taller than the room above the tile, its
@@ -58,8 +56,6 @@ const EDGE = 8, GAP = 4, NOTCH = 8;
 const NOTCH_EDGE = 22;
 /** A tile's width on wide screens (px). */
 const CELL = 80;
-/** Frames it keeps following the tile after a pointer move (the magnification's transition is .14 s). */
-const FOLLOW = 10;
 const GRAY: [string, string] = ["#52525b", "#18181b"];
 const MENU_ID = "dock-stack-menu";
 
@@ -96,7 +92,7 @@ export function DockStack({ group, tile, top, kb, quick, inside, onClose }: {
 	group: Group;
 	/** Its tile: it is centred on it, and follows it. */
 	tile: HTMLElement;
-	/** The y (viewport px) it stands above: the tile's top. */
+	/** The y (viewport px) it hangs from: its tile's bottom (the bar is at the top). */
 	top: number;
 	/** Opened from the keyboard: its first app takes the focus. */
 	kb: boolean;
@@ -145,13 +141,17 @@ export function DockStack({ group, tile, top, kb, quick, inside, onClose }: {
 		setPos((p) => (p && p.left === left && p.notch === notch && p.width === (sheet ? w : undefined) ? p : { left, width: sheet ? w : undefined, notch }));
 	};
 	useLayoutEffect(() => place.current(), [tile, sheet, apps.length]);
+	// The tiles' strip changes under it (a window opened, the focused tile
+	// scrolled into view): stand on the tile again.
 	useEffect(() => {
-		let frame = 0, n = 0;
-		const step = () => { place.current(); frame = ++n < FOLLOW ? requestAnimationFrame(step) : 0; };
-		const move = () => { n = 0; if (!frame) frame = requestAnimationFrame(step); };
-		document.addEventListener("pointermove", move, { passive: true });
-		return () => { cancelAnimationFrame(frame); document.removeEventListener("pointermove", move); };
-	}, []);
+		const strip = tile.parentElement;
+		if (!strip) return;
+		const again = () => place.current();
+		const ro = new ResizeObserver(again);
+		ro.observe(strip);
+		strip.addEventListener("scroll", again, { passive: true });
+		return () => { ro.disconnect(); strip.removeEventListener("scroll", again); };
+	}, [tile]);
 	useOutsidePress((t) => !!box.current?.contains(t as Node) || !!(t as Element | null)?.closest?.(`#${MENU_ID}`) || inside(t), () => close.current("away"));
 	useEffect(() => { if (kb) tiles()[0]?.focus({ preventScroll: true }); }, [kb]);
 	useEffect(() => {
@@ -231,8 +231,10 @@ export function DockStack({ group, tile, top, kb, quick, inside, onClose }: {
 	};
 
 	const grid: CSSProperties = { gridTemplateColumns: sheet ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(${cols}, ${CELL}px)` };
-	// The notch's middle (both parts grow from its tip: --notch).
+	// The notch's middle (both parts grow from its tip: --notch). The tile is at
+	// the page's top (the bar), so the panel hangs under it instead of over it.
 	const notch = { "--notch": `${pos?.notch ?? 0}px` } as CSSProperties;
+	const room = Math.max(120, innerHeight - top - GAP - NOTCH - EDGE);
 	return (
 		<>
 			{createPortal(
@@ -242,8 +244,8 @@ export function DockStack({ group, tile, top, kb, quick, inside, onClose }: {
 					onClickCapture={(e) => { if (eat.current) { eat.current = false; e.stopPropagation(); e.preventDefault(); } }}
 					data-quick={quick || undefined}
 					className="dock-stack fixed z-(--z-menu) flex flex-col select-none"
-					style={{ ...notch, left: pos?.left ?? -9999, width: pos?.width, bottom: innerHeight - top + GAP + NOTCH }}>
-					<div className="dock-stack-panel flex flex-col overflow-y-auto overscroll-contain p-2 pt-1.5" style={{ maxHeight: Math.max(120, top - GAP - NOTCH - EDGE) }}>
+					style={{ ...notch, left: pos?.left ?? -9999, width: pos?.width, top: top + GAP + NOTCH }}>
+					<div className="dock-stack-panel flex flex-col overflow-y-auto overscroll-contain p-2 pt-1.5" style={{ maxHeight: room }}>
 						<div aria-hidden="true" className="truncate px-2 pt-0.5 pb-1 text-center font-sans text-[12.5px] font-semibold text-fg/90 [text-shadow:0_1px_2px_color-mix(in_srgb,var(--color-bg)_50%,transparent)]">{group.title}</div>
 						<div className="grid gap-0.5" style={grid}>
 							{apps.map((a, i) => (

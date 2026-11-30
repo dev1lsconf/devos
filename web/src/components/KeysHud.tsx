@@ -238,7 +238,7 @@ export function KeysHud() {
 		);
 	}
 	return (
-		<div className="pointer-events-none fixed inset-0 z-(--z-hud) flex items-center justify-center px-4 pt-[calc(var(--st)+var(--tb-h)+8px)] pb-[calc(var(--sb)+var(--dock-h))]">
+		<div className="pointer-events-none fixed inset-0 z-(--z-hud) flex items-center justify-center px-4 pt-[calc(var(--st)+var(--tb-h)+8px)] pb-[calc(var(--sb)+8px)]">
 			<div id="keys-hud" role="group" aria-label={label} className={`hud-panel hud-full select-none ${motion}`}>
 				<Header />
 				<Keyboard onRun={runKey} />

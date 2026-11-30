@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
-// The Dock, as a Linux desktop's taskbar: a solid strip across the bottom
-// edge (#dock, which the workspace ends above; the material is style.css's
-// .glass, its menus' too), tiles centered on it and no magnification
-// (useMagnify only ever clears its styles now).
-// While a maximized window is shown (wm.ts dockHides()) it hides itself below
-// the page (useReveal: data-auto, data-hidden) and the workspace takes its
-// strip; the pointer at the page's bottom edge (#dock-edge) brings it back
-// over the windows. In compact mode it always shows, as a lower bar across
-// the page (style.css).
+// The Dock: the app and window tiles, in the top bar (components/TopBar.tsx
+// renders #dock between the app menu and the applets), as a Linux desktop
+// puts them. The bar is one strip across the top of the page, so the Dock
+// never hides, slides or grows and the workspace ends at the bar (style.css
+// --tb-space), with no strip of its own at the bottom.
 // Left to right:
 // - the launcher (#dock-launcher: the Launchpad overlay, Launcher.tsx; also
 //   Ctrl-A o; dimmed while the system does not run: data-off, store.ts
@@ -114,8 +110,7 @@
 //   a tile opens nothing.
 // - A tile's menu, the launcher opening, the system stopping or the group
 //   leaving the Dock close it. The tile stays pressed (aria-expanded) while
-//   its stack is open, the Dock's magnification follows the pointer over
-//   the Dock and holds while it is over the stack.
+//   its stack is open.
 import {
 	createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState,
 	type Dispatch, type KeyboardEvent as RKeyboardEvent, type MouseEvent, type PointerEvent as RPointerEvent, type ReactNode, type RefObject, type SetStateAction,
@@ -132,7 +127,7 @@ import { isRunning, ui$, useStore } from "../store.ts";
 import { selectTerminal } from "../terminals.ts";
 import { useTermTabs, windowOf } from "../termtabs.ts";
 import { useWaylandFocused } from "../wayland.ts";
-import { dockHides, useWm, wm, wm$, type WmWindow } from "../wm.ts";
+import { useWm, wm, wm$, type WmWindow } from "../wm.ts";
 import { setTileRect } from "../wmfx.ts";
 import { showWindow, toggleWayland, windowItems } from "../winmenu.tsx";
 import { DockStack, type StackClose } from "./DockStack.tsx";
@@ -258,7 +253,7 @@ function Tile({ id, win, title, note, label, cmd, shortcut, on, off, keepMenu, d
 	/** The window it stands for (data-win: a pinned app's tile stands for its app's window; tileRect() finds it by this). */
 	win?: string;
 	title: string; note?: string; label?: string; cmd?: CommandId; shortcut?: string; on?: boolean; dot?: "on" | "dim" | "busy" | "error";
-	/** It needs a running system, which is not (or its app cannot run): dimmed (style.css data-off), no menu, no magnification; a press still reaches onClick (which says why). */
+	/** It needs a running system, which is not (or its app cannot run): dimmed (style.css data-off), no menu; a press still reaches onClick (which says why). */
 	off?: boolean;
 	/** Its menu stays while it is off (a pinned app's: Remove from Dock). */
 	keepMenu?: boolean;
@@ -296,14 +291,13 @@ const Sep = () => <span aria-hidden="true" className="dock-sep" />;
 /**
  * Where window id's tile is drawn now, for wmfx.ts (a minimized window flies
  * into it, a restored one out of it): the face of the tile that stands for it
- * (data-win, else its dock id), as drawn (magnified or not), kept within the
- * visible part of a strip whose tiles scroll; the Dock's middle when it has
- * no tile; null while the Dock is not shown (the on-screen keyboard). Where it
- * will rest while the Dock slides in; below the page while it is hidden.
+ * (data-win, else its dock id), as drawn, kept within the
+ * visible part of a strip whose tiles scroll; the bar's middle when it has no
+ * tile; null while the bar is not shown (the on-screen keyboard).
  */
 function tileRect(id: string): DOMRect | null {
 	const r = drawnTileRect(id);
-	return r && new DOMRect(r.left, r.top - slideOffset(), r.width, r.height);
+	return r && new DOMRect(r.left, r.top, r.width, r.height);
 }
 function drawnTileRect(id: string): DOMRect | null {
 	const dock = document.querySelector<HTMLElement>("#dock .dock-pill");
@@ -323,13 +317,6 @@ function drawnTileRect(id: string): DOMRect | null {
 	return new DOMRect(Math.min(Math.max(face.left, r.left), r.right - face.width), face.top, face.width, face.height);
 }
 setTileRect(tileRect);
-
-/** How far (px) below its place the Dock is drawn while it slides in (style.css #dock translate); 0 while it is hidden. */
-function slideOffset(): number {
-	const dock = document.getElementById("dock");
-	if (!dock || dock.hasAttribute("data-hidden")) return 0;
-	return parseFloat(getComputedStyle(dock).translate.split(" ")[1] ?? "") || 0;
-}
 
 /** Show window w (minimize it when it has the focus already). */
 function activate(w: WmWindow): void {
@@ -389,100 +376,10 @@ function keepItems(id: string): MenuEntry[] {
 	return canPin(app) && !isPinned({ app }) ? dockItems({ app }) : [];
 }
 
-/** Magnification: the scale of the tile under the pointer, and how far it reaches each side, in tiles. */
-const MAG_MAX = 1.3, MAG_REACH = 2.5;
-/**
- * The Dock is a taskbar, so nothing magnifies: tiles keep their size under
- * the pointer (a Linux bar, not a macOS Dock). The machinery below still runs
- * and only ever clears its styles.
- */
-const magnifies = () => false;
-
-/**
- * macOS-style magnification, for a mouse: the tile under the pointer grows
- * to MAG_MAX from its bottom edge and its neighbours less (a cosine falloff
- * over MAG_REACH tiles each side), and the Dock's other items move aside to
- * make room, so nothing overlaps; the glass (.dock-pill::before) widens by as
- * much each side (--grow-l, --grow-r), the tile under the pointer staying
- * under it. Transforms only: each item gets --mx (and a tile --m, its scale)
- * once a frame, from its layout position (offsetLeft, which transforms do
- * not change). Not on touch, with reduced motion, in compact mode, or while the window tiles
- * scroll (the strip clips then: tiles magnified when they start to go back
- * at once, held or not); not over an open menu. `held` (a tile's
- * menu or a pinned stack is open): it stays as it is, so the tile does not
- * shrink away under its menu, and lets go once the menu closes with the
- * pointer elsewhere. `keep` (a stack the mouse opened): it follows the
- * pointer over the Dock but stays as it is when the pointer leaves the Dock
- * (for the stack above its tile), and lets go likewise.
- */
-function useMagnify(dock: RefObject<HTMLElement | null>, strip: RefObject<HTMLElement | null>, held: boolean, keep: boolean): void {
-	const hold = useRef(held);
-	hold.current = held;
-	const stay = useRef(keep);
-	stay.current = keep;
-	const release = useRef<() => void>(() => {});
-	useEffect(() => { if (!held && !keep) release.current(); }, [held, keep]);
-	useEffect(() => {
-		const nav = dock.current;
-		if (!nav) return;
-		const styled = new Set<HTMLElement>();
-		let x = 0, frame = 0, inside = false;
-		const clear = () => {
-			cancelAnimationFrame(frame);
-			frame = 0;
-			for (const el of styled) { el.style.removeProperty("--mx"); el.style.removeProperty("--m"); }
-			styled.clear();
-			nav.style.removeProperty("--grow-l");
-			nav.style.removeProperty("--grow-r");
-		};
-		const apply = () => {
-			frame = 0;
-			if (strip.current?.hasAttribute("data-scroll")) return;
-			const els = [...nav.children].flatMap((el) => (el === strip.current ? [...el.children] : [el])) as HTMLElement[];
-			const items = els.map((el) => ({ el, c: el.offsetLeft + el.offsetWidth / 2, w: el.offsetWidth, tile: el.classList.contains("dock-tile") && !el.hasAttribute("data-off") }));
-			const unit = (items.find((it) => it.tile)?.w ?? 40) + 4;
-			// g: how much wider the item gets.
-			const grown = items.map((it) => {
-				const t = Math.abs(x - it.c) / (MAG_REACH * unit);
-				return { ...it, g: it.tile && t < 1 ? (it.w * (MAG_MAX - 1) * (1 + Math.cos(Math.PI * t))) / 2 : 0 };
-			});
-			// k: the growth left of the pointer (the glass widens that much to the left).
-			let k = 0, total = 0, left = 0;
-			for (const it of grown) { k += it.g * Math.min(1, Math.max(0, (x - it.c + it.w / 2) / (it.w || 1))); total += it.g; }
-			for (const it of grown) {
-				it.el.style.setProperty("--mx", `${(left + it.g / 2 - k).toFixed(2)}px`);
-				if (it.tile) it.el.style.setProperty("--m", (1 + it.g / it.w).toFixed(4));
-				left += it.g;
-				styled.add(it.el);
-			}
-			nav.style.setProperty("--grow-l", `${k.toFixed(2)}px`);
-			nav.style.setProperty("--grow-r", `${(total - k).toFixed(2)}px`);
-		};
-		const move = (e: PointerEvent) => {
-			inside = true;
-			if (hold.current) return;
-			if (e.pointerType !== "mouse" || !magnifies() || strip.current?.hasAttribute("data-scroll") || (e.target as Element).closest?.('[role="menu"]')) {
-				if (styled.size || frame) clear();
-				return;
-			}
-			x = e.clientX - nav.getBoundingClientRect().left - nav.clientLeft;
-			if (!frame) frame = requestAnimationFrame(apply);
-		};
-		const leave = () => { inside = false; if (!hold.current && !stay.current) clear(); };
-		release.current = () => { if (!inside) clear(); };
-		// The tiles start to scroll (useScrollFlag): the strip would clip a magnified tile, held or not.
-		const scrolls = new MutationObserver(() => { if (strip.current?.hasAttribute("data-scroll")) clear(); });
-		if (strip.current) scrolls.observe(strip.current, { attributes: true, attributeFilter: ["data-scroll"] });
-		nav.addEventListener("pointermove", move);
-		nav.addEventListener("pointerleave", leave);
-		return () => { scrolls.disconnect(); nav.removeEventListener("pointermove", move); nav.removeEventListener("pointerleave", leave); clear(); };
-	}, [dock, strip]);
-}
-
 /**
  * The window tiles' strip gets data-scroll while its tiles do not fit: only
- * then does it scroll sideways (style.css), so a magnified tile is not
- * clipped the rest of the time. Checked after each render and on resize.
+ * then does it scroll sideways (style.css), so nothing clips them the rest of
+ * the time. Checked after each render and on resize.
  */
 function useScrollFlag(strip: RefObject<HTMLElement | null>): void {
 	const check = () => { const s = strip.current; if (s) s.toggleAttribute("data-scroll", s.scrollWidth > s.clientWidth + 1); };
@@ -507,16 +404,16 @@ function reveal(box: HTMLElement, el: HTMLElement): void {
 
 /** The label's gap above the tile's drawn face, and its least distance from the viewport's sides (px). */
 const LABEL_GAP = 6, LABEL_EDGE = 8;
-/** Frames the face holds still before the label stops following it (the magnify transition is .14 s). */
+/** Frames the face holds still before the label stops following it. */
 const LABEL_STILL = 8;
 
 /**
- * The tiles' label (#dock-label, `label`), as macOS names a Dock icon: one
+ * The tiles' label (#dock-label, `label`): one
  * element in the Dock's root (outside the strip, which clips while it
  * scrolls), moved to the tile under a mouse or the tile with the keyboard's
  * focus ring (:focus-visible), at once. Its text is the tile's data-label
  * (its name) and data-label-note (its state and key, Tile). It is placed by
- * a transform from the tile's face as drawn (magnified), centred over it,
+ * a transform from the tile's box as drawn, centred on its face,
  * within the viewport: read once a frame while the pointer moves and until
  * the face holds still (LABEL_STILL), after each render of the Dock (a
  * changed text, a tile gone) too. Over a gap between tiles it stays. It
@@ -557,17 +454,17 @@ function useDockLabel(dock: RefObject<HTMLElement | null>, nav: RefObject<HTMLEl
 				noteEl!.textContent = note;
 				width = 0;
 			}
-			const f = (tile.querySelector(".dock-face") ?? tile).getBoundingClientRect(), d = root.getBoundingClientRect();
+			const f = (tile.querySelector(".dock-face") ?? tile).getBoundingClientRect(), tr = tile.getBoundingClientRect(), d = root.getBoundingClientRect();
 			if (!f.width) { hide(); return; }
 			if (!width) width = el.offsetWidth;
-			const key = `${f.left} ${f.top} ${f.width} ${d.left} ${d.top} ${width}`;
+			const key = `${f.left} ${tr.bottom} ${f.width} ${d.left} ${d.top} ${width}`;
 			if (key === last) still++;
 			else {
 				still = 0;
 				last = key;
 				const half = width / 2, vw = document.documentElement.clientWidth;
 				const cx = Math.min(Math.max(f.left + f.width / 2, LABEL_EDGE + half), vw - LABEL_EDGE - half);
-				el.style.transform = `translate(${(cx - d.left).toFixed(1)}px, ${(f.top - d.top - LABEL_GAP).toFixed(1)}px) translate(-50%, -100%)`;
+				el.style.transform = `translate(${(cx - d.left).toFixed(1)}px, ${(tr.bottom - d.top + LABEL_GAP).toFixed(1)}px) translate(-50%, 0)`;
 			}
 			if (!el.hasAttribute("data-show")) el.setAttribute("data-show", "");
 			if (still < LABEL_STILL) frame = requestAnimationFrame(place);
@@ -634,7 +531,7 @@ function useDockLabel(dock: RefObject<HTMLElement | null>, nav: RefObject<HTMLEl
 }
 
 /**
- * The open group stack (DockStack.tsx): its group, its tile, the y it stands above (stackTop()), opened from
+ * The open group stack (DockStack.tsx): its group, its tile, the y it hangs from (stackFrom()), opened from
  * the keyboard, opened by a hover and not pinned, it replaced another (no growing in).
  */
 interface Stack { group: Group; el: HTMLElement; top: number; kb: boolean; hover: boolean; quick: boolean }
@@ -652,16 +549,10 @@ const REST_SLOP = 5;
 const AIM_SLACK = 12;
 
 /**
- * The y a stack stands above: its tile's top, or with magnification the top
- * of the tile fully magnified, so the stack does not move up and down as the
- * tile under it grows, nor when it switches to another tile.
+ * The y a stack hangs from: its tile's bottom (the tiles are in the top bar,
+ * so the stack stands under them).
  */
-function stackTop(el: HTMLElement): number {
-	const r = el.getBoundingClientRect(), pill = el.closest(".dock-pill")?.getBoundingClientRect();
-	const slide = slideOffset();
-	if (!pill || !magnifies() || el.closest("[data-scroll]")) return r.top - slide;
-	return Math.min(r.top, pill.top + el.offsetTop - (MAG_MAX - 1) * el.offsetHeight) - slide;
-}
+const stackFrom = (el: HTMLElement): number => el.getBoundingClientRect().bottom;
 
 /** Point (x, y) is in the triangle a, b, c (its edges included). */
 function inTriangle(x: number, y: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number): boolean {
@@ -699,7 +590,7 @@ function useStackHover(stack: Stack | null, setStack: Dispatch<SetStateAction<St
 		/** A hover may open one: the page has the focus, the system runs, no menu is open. */
 		const may = () => document.hasFocus() && isRunning(ui$().get()) && !document.querySelector('[role="menu"]');
 		const open = (g: Group, el: HTMLElement) => setStack((s) => (s?.kb || s?.group.id === g.id || !el.isConnected ? s
-			: { group: g, el, top: stackTop(el), kb: false, hover: true, quick: !!s }));
+			: { group: g, el, top: stackFrom(el), kb: false, hover: true, quick: !!s }));
 		const tile = (g: Group, e: RPointerEvent<HTMLButtonElement>, how: Hover) => {
 			const el = e.currentTarget, s = now.current, p = intent.current;
 			if (how === "leave") {
@@ -755,80 +646,6 @@ function useStackHover(stack: Stack | null, setStack: Dispatch<SetStateAction<St
 	return api;
 }
 
-/**
- * The hidden Dock shows once a mouse has been at the page's bottom edge this
- * long, and hides this long after it left the Dock and the edge; after a touch
- * or a pen lifted, later (ms).
- */
-const REVEAL_DELAY = 120, HIDE_DELAY = 350, HIDE_DELAY_TOUCH = 2500;
-
-/**
- * The Dock's hiding (`auto`: wm.ts dockHides()): true while it is hidden. It
- * shows while the pointer is on it or at the page's bottom edge (`edge`, an
- * element, so that the Browser's iframe does not swallow the pointer; a touch
- * or a pen there shows it at once, a mouse with a button down does not), while
- * `held` (a tile's menu or a group's stack is open), and while a tile has the
- * keyboard's focus ring. The pointer is followed all the time, so a Dock it
- * is on stays when a window is maximized from it. Native listeners: React's
- * would count the menu and the stack, portals made in the Dock, as inside it.
- */
-function useReveal(dock: RefObject<HTMLElement | null>, edge: RefObject<HTMLElement | null>, auto: boolean, held: boolean): boolean {
-	const [shown, setShown] = useState(false);
-	const [ring, setRing] = useState(false);
-	const over = useRef(false);
-	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const [later] = useState(() => (on: boolean, ms: number) => {
-		clearTimeout(timer.current);
-		if (ms) timer.current = setTimeout(() => setShown(on), ms);
-		else setShown(on);
-	});
-	useEffect(() => {
-		const root = dock.current;
-		if (!root) return;
-		const enter = () => { over.current = true; later(true, 0); };
-		const leave = (e: PointerEvent) => { over.current = false; later(false, e.pointerType === "mouse" ? HIDE_DELAY : HIDE_DELAY_TOUCH); };
-		const focusIn = (e: FocusEvent) => { if (e.target instanceof Element && e.target.matches(":focus-visible")) setRing(true); };
-		const focusOut = () => setRing(false);
-		root.addEventListener("pointerenter", enter);
-		root.addEventListener("pointerleave", leave);
-		root.addEventListener("focusin", focusIn);
-		root.addEventListener("focusout", focusOut);
-		return () => {
-			clearTimeout(timer.current);
-			root.removeEventListener("pointerenter", enter);
-			root.removeEventListener("pointerleave", leave);
-			root.removeEventListener("focusin", focusIn);
-			root.removeEventListener("focusout", focusOut);
-		};
-	}, [dock, later]);
-	useEffect(() => {
-		const el = edge.current;
-		if (!auto || !el) return;
-		const enter = (e: PointerEvent) => {
-			const mouse = e.pointerType === "mouse";
-			if (mouse && e.buttons) return;
-			over.current = true;
-			later(true, mouse ? REVEAL_DELAY : 0);
-		};
-		const leave = (e: PointerEvent) => { over.current = false; later(false, e.pointerType === "mouse" ? HIDE_DELAY : HIDE_DELAY_TOUCH); };
-		el.addEventListener("pointerenter", enter);
-		el.addEventListener("pointerleave", leave);
-		return () => {
-			// The edge goes with auto: a pointer on it gets no leave (one on the Dock gets its own).
-			over.current = !!dock.current?.matches(":hover") && over.current;
-			el.removeEventListener("pointerenter", enter);
-			el.removeEventListener("pointerleave", leave);
-		};
-	}, [dock, edge, auto, later]);
-	// Held: no hide now; let go with the pointer elsewhere: it hides.
-	const hold = held || ring;
-	useEffect(() => {
-		if (hold) later(true, 0);
-		else if (!over.current) later(false, HIDE_DELAY);
-	}, [hold, auto, later]);
-	return auto && !shown && !hold;
-}
-
 export function Dock() {
 	const wayland = useStore((s) => s.wayland);
 	const wlFocused = useWaylandFocused();
@@ -849,10 +666,8 @@ export function Dock() {
 	const nav = useRef<HTMLElement>(null);
 	const root = useRef<HTMLElement>(null);
 	const label = useRef<HTMLDivElement>(null);
-	const edge = useRef<HTMLDivElement>(null);
 	const prefix = useStore((s) => s.prefix);
 	const compact = useWm((s) => s.compact);
-	const auto = useWm(dockHides);
 	// The open group stack (DockStack.tsx) and its hover controller (useStackHover).
 	const [stack, setStack] = useState<Stack | null>(null);
 	const hover = useStackHover(stack, setStack);
@@ -877,7 +692,7 @@ export function Dock() {
 			return;
 		}
 		if (strip.current) reveal(strip.current, el);
-		setStack({ group: g, el, top: stackTop(el), kb, hover: false, quick: false });
+		setStack({ group: g, el, top: stackFrom(el), kb, hover: false, quick: false });
 	};
 	const closeStack = (how: StackClose) => {
 		const el = stack?.el;
@@ -897,11 +712,9 @@ export function Dock() {
 		setMenu(null);
 		if (how === "key" && el?.isConnected) el.focus({ preventScroll: true });
 	};
-	const hidden = useReveal(root, edge, auto, !!menu || !!stack);
 	useScrollFlag(strip);
-	useMagnify(nav, strip, !!menu || (!!stack && !stack.hover), !!stack?.hover);
 	// No label over an open menu or stack, the shortcuts HUD and the tiles' key hints (the prefix), or on a phone.
-	useDockLabel(root, nav, strip, label, !!menu || !!stack || prefix || compact || hidden);
+	useDockLabel(root, nav, strip, label, !!menu || !!stack || prefix || compact);
 	// Keep the focused window's tile in view when the tiles scroll (phones).
 	useEffect(() => {
 		const box = strip.current, el = box?.querySelector<HTMLElement>(':scope > [aria-pressed="true"]');
@@ -912,9 +725,7 @@ export function Dock() {
 
 	return (
 		<>
-		{/* Before the Dock, so under its pill. */}
-		{auto && <div id="dock-edge" ref={edge} aria-hidden="true" onMouseDown={keepFocus} />}
-		<footer id="dock" ref={root} aria-label="Dock" data-auto={auto || undefined} data-hidden={hidden || undefined} className="relative flex flex-none items-center justify-center select-none">
+		<footer id="dock" ref={root} aria-label="Apps and windows" className="select-none">
 			{!compact && <WallpaperCredit />}
 			<div id="dock-label" ref={label} aria-hidden="true"><span /><span /></div>
 			{menu && spec && <Menu id="dock-tile-menu" label={spec.header} header={spec.header} items={spec.items} anchor={menu.rect} onClose={closeMenu} />}
