@@ -134,7 +134,7 @@ const scenarios = {
 		// only to the Kernel log tab (the terminal showed them on its transient line).
 		// "Starting Linux" was the transient line, which "Started Linux" replaced.
 		const iOk = s.search(/^\[  OK  \] Checked browser/m), iStarted = s.search(/^\[  OK  \] Started Linux/m);
-		if (iOk < 0 || iStarted < iOk || !/^\W*Booted in /m.test(s)) // Pip (half blocks) may stand left of it
+		if (iOk < 0 || iStarted < iOk || !/^\W*Booted in /m.test(s)) // the shield (brand.ts) may stand left of it
 			throw new Error("host steps not kept above \"Started Linux\", or the summary is missing");
 		if (/Starting Linux/.test(s)) throw new Error("\"Starting Linux\" is still on the terminal next to \"Started Linux\"");
 		if (/^\[ *\d+\.\d+\] /m.test(s)) throw new Error("kernel messages on the terminal (they belong in the Kernel log tab)");
