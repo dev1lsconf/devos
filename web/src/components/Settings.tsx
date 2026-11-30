@@ -95,7 +95,7 @@ export function Settings() {
 	const names = SECTIONS.filter((s) => dirty.has(s.id)).map((s) => s.name).join(", ");
 	return (
 		<AppShell app="settings" label="Settings" sections={sections}
-			render={(id) => id === "boot" ? <><BootPresets /><H3>Machine</H3><MachineOptions /></>
+			render={(id) => id === "boot" ? <MachineSection />
 				: id === "distro" ? <DistroOptions />
 				: id === "storage" ? <Storage />
 				: id === "network" ? <Network />
@@ -124,17 +124,46 @@ export function Settings() {
 function BootPresets() {
 	const ui = KW.ui!;
 	return (
-		<div className="mb-4">
-			<p className="mb-2 text-[12px] text-muted">Apply a preset to fill common settings, then reboot when ready.</p>
-			<div className="grid gap-2 sm:grid-cols-2">
+		<section className="rounded-xl border border-line bg-surface/20 p-4">
+			<div className="flex flex-wrap items-start justify-between gap-2">
+				<div>
+					<h3 className="text-[13px] font-semibold text-fg">Boot presets</h3>
+					<p className="mt-1 text-[12px] leading-relaxed text-muted">Quick starting points. Selecting a preset fills settings below; press <span className="text-fg">Reboot to apply</span> when ready.</p>
+				</div>
+			</div>
+			<div className="mt-3 grid gap-2 sm:grid-cols-2">
 				{BOOT_PRESETS.map((p) => (
-					<button key={p.id} type="button" className="btn btn-sm h-auto flex-col items-start gap-0.5 py-2 text-left"
-						onClick={() => ui.applyBootPreset(p.id)} title={p.desc}>
-						<span className="text-fg">{p.label}</span>
-						<span className="text-[11px] font-normal text-faint">{p.desc}</span>
+					<button key={p.id} type="button" className="group rounded-lg border border-line bg-bg/30 px-3 py-2.5 text-left transition hover:border-line-strong hover:bg-bg/60 focus-visible:outline-2 focus-visible:outline-accent"
+						onClick={() => ui.applyBootPreset(p.id)}>
+						<div className="flex items-center justify-between gap-3">
+							<span className="text-[13px] font-medium text-fg">{p.label}</span>
+							<span className="text-[11px] text-faint group-hover:text-muted">Apply</span>
+						</div>
+						<p className="mt-1 text-[12px] leading-relaxed text-muted">{p.desc}</p>
 					</button>
 				))}
 			</div>
+		</section>
+	);
+}
+
+function MachineSection() {
+	return (
+		<div className="space-y-4">
+			<div className="rounded-xl border border-line bg-surface/20 p-4">
+				<h3 className="text-[13px] font-semibold text-fg">Machine settings</h3>
+				<p className="mt-1 text-[12px] leading-relaxed text-muted">
+					Choose a boot preset for a quick start, then adjust resources and kernel options below. Changes apply after <span className="text-fg">Reboot</span>.
+				</p>
+			</div>
+			<BootPresets />
+			<section className="rounded-xl border border-line bg-surface/10 p-4">
+				<div className="mb-4 border-b border-line pb-3">
+					<h3 className="text-[13px] font-semibold text-fg">Resources &amp; kernel</h3>
+					<p className="mt-1 text-[12px] text-muted">CPUs, memory, worker/JIT, and kernel command line.</p>
+				</div>
+				<MachineOptions />
+			</section>
 		</div>
 	);
 }
