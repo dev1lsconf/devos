@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a devOS bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a devOS issue. Include upstream unkernel details only when relevant.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / OS
+      placeholder: Chrome 137 / Android 15
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / diagnostics
+      description: Paste relevant console output or devOS System diagnostics.
+      render: text

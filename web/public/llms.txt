@@ -1,0 +1,17 @@
+# devOS
+
+> devOS is a browser desktop experience powered by unkernel: a Linux environment compiled to WebAssembly, running in your browser. This fork focuses on devOS branding and product UX while keeping upstream engine compatibility.
+
+## devOS
+
+- [Source code](https://github.com/dev1lsconf/devos): devOS repository
+- [Upstream unkernel](https://github.com/pithings/unkernel): kernel/engine this fork is based on
+
+## Upstream docs (unkernel)
+
+- [Docs index for LLMs](https://docs.unkernel.dev/llms.txt): upstream docs page index
+- [Introduction](https://docs.unkernel.dev/raw/index.md): what unkernel is and how it works
+- [SDK: Getting Started](https://docs.unkernel.dev/raw/sdk.md): embed Linux in your app with the upstream SDK
+
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (C) 2026 Pooya Parsa <pooya@pi0.io> -->

@@ -1,0 +1,61 @@
+name: Deploy web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install web deps
+        run: bun install --cwd web
+      - name: Build web (static)
+        env:
+          VITE_BASE: /devos/
+          NITRO_PRESET: static
+        run: bun run --cwd web build
+      - name: Prepare Pages artifact
+        run: |
+          set -euo pipefail
+          SRC="web/.output/public"
+          if [ ! -f "$SRC/index.html" ]; then
+            # Nitro static presets may emit index in different locations; locate it.
+            INDEX=$(find web/.output -type f -name index.html | grep -v '/assets/' | head -n 1 || true)
+            if [ -n "$INDEX" ]; then SRC=$(dirname "$INDEX"); fi
+          fi
+          echo "Using SRC=$SRC"
+          test -f "$SRC/index.html"
+          rm -rf _site
+          mkdir -p _site
+          cp -a "$SRC"/. _site/
+          touch _site/.nojekyll
+          test -f _site/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
