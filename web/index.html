@@ -155,7 +155,24 @@
 		const t = ev.target;
 		if (t && t !== window && t.tagName) {
 			const url = t.src || t.href || "";
-			// A failed script is fatal; a failed stylesheet only degrades the look.
+			// Of the page's own origin: a failed script stops the boot (the boot
+			// module and what it imports), a failed stylesheet only degrades the
+			// look. Not the page's to run: another origin's (Vercel's toolbar
+			// script in a preview, an extension's) and the host's own injected
+			// namespace (Vercel's /_vercel/*: analytics, speed insights) — warn
+			// and let the boot go on, as the script errors below already do.
+			let ours = true;
+			if (location.origin !== "null") {
+				try {
+					const u = new URL(url, location.href);
+					ours = (u.origin === location.origin && !u.pathname.startsWith("/_vercel/"))
+						|| u.protocol === "blob:" || u.protocol === "data:";
+				} catch { ours = false; }
+			}
+			if (!ours) {
+				console.warn(`devOS: ${t.tagName} from another origin failed to load:`, url);
+				return;
+			}
 			KW.report("resource", "Failed to load " + (t.type === "module" ? "the page module " + url + " or a module it imports" : url),
 				"<" + t.tagName.toLowerCase() + "> load error (404, network or MIME type)", t.tagName === "SCRIPT");
 			return;
