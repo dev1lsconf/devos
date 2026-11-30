@@ -1,6 +1,6 @@
 # devOS
 
-> devOS is a browser-first Linux desktop experience. It runs a real Linux environment in WebAssembly, with a product-focused UI and workflow built by dev1lsconf. devOS uses the unkernel engine for compatibility while evolving its own identity, UX, and roadmap.
+> devOS is a browser-first Linux desktop experience. It runs a real Linux environment in WebAssembly, with a product-focused UI and workflow built by dev1lsconf. devOS keeps upstream engine compatibility where required, with clear attribution.
 
 ## devOS
 
@@ -8,12 +8,12 @@
 - [devOS GitHub Pages](https://dev1lsconf.github.io/devos/): live devOS web experience
 - [Branding boundary](https://github.com/dev1lsconf/devos/blob/main/docs/devos-branding.md): what is devOS identity vs upstream compatibility
 
-## Engine reference (upstream unkernel)
+## Engine reference (upstream compatibility)
 
-devOS keeps compatibility with the unkernel engine. Use upstream docs for low-level engine/SDK details:
+devOS keeps compatibility with the upstream unkernel engine. Use upstream docs for low-level engine/SDK details:
 
 - [Docs index for LLMs](https://docs.unkernel.dev/llms.txt): upstream docs page index
-- [Introduction](https://docs.unkernel.dev/raw/index.md): what unkernel is and how it works
+- [Introduction](https://docs.unkernel.dev/raw/index.md): what the upstream engine is and how it works
 - [SDK: Getting Started](https://docs.unkernel.dev/raw/sdk.md): embed Linux in your app with the upstream SDK
 
 <!-- SPDX-License-Identifier: MIT -->

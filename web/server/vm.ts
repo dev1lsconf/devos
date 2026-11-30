@@ -10,14 +10,14 @@ import { defineHandler } from "nitro";
 
 const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light"><title>unkernel preview</title>
+<meta name="color-scheme" content="dark light"><title>devOS preview</title>
 <style>body{font:14px/1.5 ui-monospace,monospace;max-width:40rem;margin:2rem auto;padding:0 1rem}</style></head>
-<body><h1 style="font-size:1rem">This is a preview of a server in an unkernel guest</h1>
-<p>/vm/&lt;id&gt;/&lt;port&gt;/ is answered by the unkernel page that runs that kernel, through its service worker, in this browser.
+<body><h1 style="font-size:1rem">This is a preview of a server in a devOS guest</h1>
+<p>/vm/&lt;id&gt;/&lt;port&gt;/ is answered by the devOS page that runs that kernel, through its service worker, in this browser.
 This request reached the server instead: a shift-reload skips the service worker, and the page that started the preview may be closed
 or reloaded (each boot gets a new id).</p>
 <p>Reload normally, or open the preview again from the page (Ctrl-A p, or System, Preview).
-<a href="/" rel="noreferrer">Open unkernel</a></p></body></html>
+<a href="/" rel="noreferrer">Open devOS</a></p></body></html>
 `;
 
 export default defineHandler(() => new Response(PAGE, {
