@@ -100,10 +100,13 @@ service worker (the preview's relay), `web/public/vm-ws.js` the preview's WebSoc
 `web/server/distros.ts` the built Node server's `/distros/` handler and
 `web/server/range.ts` the Range logic it shares with the dev server,
 `web/scripts/kernel.ts` what the page runs (below).
-`web/public/manifest.webmanifest` makes the page installable (standalone, black); its icons
-`icon-192.png`, `icon-512.png` (the whole logo at 6x and 16x), `icon-maskable-512.png` (inside the
-border, corners filled, opaque) and `apple-touch-icon.png` are `assets/logo.svg` rendered at 32 px
-and scaled nearest neighbour (`magick -filter point`).
+`web/public/manifest.webmanifest` makes the page installable (standalone, black); its icons are
+devOS's mark (a rounded badge with the prompt chevron and cursor, the `Mark` of
+`components/icons.tsx`) in the brand's red gradient: `icon-192.png` and `icon-512.png` from
+`assets/devos-icon.svg`, `icon-maskable-512.png` and `apple-touch-icon.png` (full bleed, opaque)
+from `assets/devos-icon-maskable.svg`, and `favicon.svg` plus a two-size `favicon.ico` for the tab
+(index.html). Each PNG is that SVG with `rsvg-convert -w <size> -h <size>`; the ico comes from
+`magick -define icon:auto-resize=32,16`.
 `web/vite.config.ts` holds the COOP/COEP headers (Nitro route rules, plus
 the dev server's own responses), `__KW_BUILD__`, `virtual:unkernel-kernel`
 (the kernel's URLs, the GL renderer's URL and the list of images), the dev

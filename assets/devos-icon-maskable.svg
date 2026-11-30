@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (C) 2026 Pooya Parsa <pooya@pi0.io> -->
+<!-- devOS's maskable icon: the same mark as devos-icon.svg with a full-bleed
+     background, so a launcher's circle, squircle or rounded square masks it
+     without cutting the badge (the glyph stays inside the 80% safe zone).
+     web/public/icon-maskable-512.png and apple-touch-icon.png are rendered
+     from it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="devOS">
+	<title>devOS</title>
+	<defs>
+		<linearGradient id="devos-red-mask" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ff5a5a"/>
+			<stop offset="1" stop-color="#7a0e0e"/>
+		</linearGradient>
+	</defs>
+	<rect width="512" height="512" fill="url(#devos-red-mask)"/>
+	<path d="M160 192 240 256 160 320" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+	<path d="M272 328H360" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (C) 2026 Pooya Parsa <pooya@pi0.io> -->
+<!-- devOS's icon: the page's mark (components/icons.tsx Mark: a rounded
+     badge with the prompt chevron and its cursor) in the brand's red
+     gradient, bright at the top and deep at the bottom. web/public/ holds
+     the renderings (favicon.svg, icon-192.png, icon-512.png,
+     favicon.ico); web/public/manifest.webmanifest names the PNGs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="devOS">
+	<title>devOS</title>
+	<defs>
+		<linearGradient id="devos-red" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ff5a5a"/>
+			<stop offset="1" stop-color="#7a0e0e"/>
+		</linearGradient>
+	</defs>
+	<rect x="8" y="8" width="496" height="496" rx="112" fill="url(#devos-red)"/>
+	<path d="M144 176 232 256 144 336" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+	<path d="M264 344H368" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
+</svg>
