@@ -43,6 +43,8 @@ import { createStore } from "./store.ts";
 
 export const UNSPLASH_USER = "jeffreykam";
 export const UNSPLASH_PHOTOS = `https://unsplash.com/napi/users/${UNSPLASH_USER}/photos`;
+export const UNSPLASH_SEARCH = "https://unsplash.com/napi/search/photos";
+export const LINUX_WALLPAPER_QUERY = "linux wallpaper";
 /** The Cache API's cache of the photo shown last (one entry). */
 export const CACHE_NAME = "kw-wallpaper-v1";
 const CACHE_PATH = "/__kw/wallpaper";
@@ -100,9 +102,14 @@ export const PRESETS: Preset[] = [
 	{ id: "black", name: "Black", css: "#000", luma: 0 },
 ];
 
-/** Default wallpapers: Jeffrey Kam (@jeffreykam) on Unsplash. */
+/** Default wallpapers: Jeffrey Kam (@jeffreykam) + Linux wallpaper search on Unsplash. */
 export const PHOTOS: Photo[] = [
 	{ id: "Nzw3HHsNHYU", author: "Jeffrey Kam", w: 3264, h: 2448, src: "Nzw3HHsNHYU", raw: "https://images.unsplash.com/5/missionpeak.jpg" },
+	{ id: "cYrMQA7a3Wc", author: "Anders Jildén", w: 5472, h: 3648, src: "cYrMQA7a3Wc", raw: "https://images.unsplash.com/photo-1499678329028-101435549a4e" },
+	{ id: "3l3RwQdHRHg", author: "Jonatan Pie", w: 7360, h: 4912, src: "3l3RwQdHRHg", raw: "https://images.unsplash.com/photo-1491466424936-e304919aada7" },
+	{ id: "T7K4aEPoGGk", author: "Pietro De Grandi", w: 6000, h: 4000, src: "T7K4aEPoGGk", raw: "https://images.unsplash.com/photo-1501785888041-af3ef285b470" },
+	{ id: "XVoyX7l9ocY", author: "Jack Anstey", w: 6000, h: 4000, src: "XVoyX7l9ocY", raw: "https://images.unsplash.com/photo-1505832018823-50331d70d237" },
+	{ id: "in9-n0JwgZ0", author: "Breno Machado", w: 5184, h: 3456, src: "in9-n0JwgZ0", raw: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07" },
 ];
 
 export const DEFAULT_PREFS: Prefs = { wallpaper: { kind: "random" }, dim: DIM_DEFAULT, blur: false, last: null };
@@ -470,18 +477,29 @@ export async function setBlur(on: boolean): Promise<void> {
 	else if (blurUrl) URL.revokeObjectURL(blurUrl);
 }
 
-/** More photos from Jeffrey Kam's Unsplash profile. */
+/** More photos: Jeffrey Kam profile + "linux wallpaper" Unsplash search. */
 export async function morePhotos(): Promise<void> {
 	if (desktop$.get().moreBusy) return;
 	desktop$.set({ moreBusy: true, error: null });
 	try {
-		const page = 1 + Math.floor(Math.random() * 4);
-		const r = await fetch(`${UNSPLASH_PHOTOS}?per_page=30&page=${page}`, plain(20_000));
-		if (!r.ok) throw new Error(`HTTP ${r.status}`);
 		const known = new Set([...PHOTOS, ...desktop$.get().more].map((p) => p.id));
-		desktop$.set({ more: parseList(await r.json()).filter((p) => !known.has(p.id)).slice(0, 12) });
+		const page = 1 + Math.floor(Math.random() * 4);
+		const searchPage = 1 + Math.floor(Math.random() * 5);
+		const [userRes, searchRes] = await Promise.allSettled([
+			fetch(`${UNSPLASH_PHOTOS}?per_page=30&page=${page}`, plain(20_000)),
+			fetch(`${UNSPLASH_SEARCH}?query=${encodeURIComponent(LINUX_WALLPAPER_QUERY)}&per_page=30&orientation=landscape&page=${searchPage}`, plain(20_000)),
+		]);
+		const photos: Photo[] = [];
+		if (userRes.status === "fulfilled" && userRes.value.ok) photos.push(...parseList(await userRes.value.json()));
+		if (searchRes.status === "fulfilled" && searchRes.value.ok) {
+			const body = await searchRes.value.json() as { results?: unknown };
+			photos.push(...parseList(body.results ?? []));
+		}
+		const fresh = photos.filter((p) => !known.has(p.id)).slice(0, 12);
+		if (!fresh.length) throw new Error("no photos");
+		desktop$.set({ more: [...desktop$.get().more, ...fresh].slice(-24) });
 	} catch {
-		desktop$.set({ error: `Could not reach Unsplash (@${UNSPLASH_USER}).` });
+		desktop$.set({ error: `Could not reach Unsplash wallpapers.` });
 	} finally {
 		desktop$.set({ moreBusy: false });
 	}

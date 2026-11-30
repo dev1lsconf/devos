@@ -130,8 +130,8 @@ function Photos() {
 			)}
 			{error && <p role="status" className="mt-2.5 font-sans text-[12px] text-warn">{error}</p>}
 			<p className="mt-2.5 font-sans text-[12px] text-faint">
-				{credit && remote && <>Photo by <Ext href={photoLink(credit)}>{credit.author}</Ext> on <Ext href="https://unsplash.com/@jeffreykam">Unsplash (@jeffreykam)</Ext>. </>}
-				Default wallpapers are curated from <Ext href="https://unsplash.com/@jeffreykam">Jeffrey Kam on Unsplash</Ext>
+				{credit && remote && <>Photo by <Ext href={photoLink(credit)}>{credit.author}</Ext> on <Ext href="https://unsplash.com">Unsplash</Ext>. </>}
+				Default wallpapers include <Ext href="https://unsplash.com/@jeffreykam">Jeffrey Kam (@jeffreykam)</Ext> and Unsplash <Ext href="https://unsplash.com/s/photos/linux-wallpaper">Linux wallpaper</Ext> picks
 				{remote ? "; this page contacts Unsplash when loading photos." : "; Default and presets make no external photo request."}
 			</p>
 		</>
