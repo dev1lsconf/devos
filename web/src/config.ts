@@ -247,7 +247,7 @@ export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.
  * infrastructure for compatibility. Keep them functional unless devOS
  * provides equivalent mirrors and routing.
  */
-export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
+const ROUTES_BUILTIN: Readonly<Record<string, string>> = Object.freeze({
 	"deb.debian.org": "https://mirror.unkernel.dev/deb",
 	// The mirror's other paths, under its own name: /github/OWNER/REPO/releases/download/TAG/ASSET
 	// (llama.cpp's and Ollama's) and /ollama/v2/library/NAME/{manifests/TAG,blobs/sha256:HEX}
@@ -260,6 +260,20 @@ export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({
 	// Ladybird's apt repository (apps/browsers/ladybird.ts), as Debian's.
 	"apt.ladybird.org": "https://mirror.unkernel.dev/ladybird",
 });
+
+function envRouteOverrides(): Record<string, string> {
+	const raw = import.meta.env.VITE_ROUTE_OVERRIDES?.trim();
+	if (!raw) return {};
+	try {
+		const v = JSON.parse(raw) as unknown;
+		if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+		return Object.fromEntries(Object.entries(v).filter(([k, x]) => typeof k === "string" && typeof x === "string" && k && x));
+	} catch {
+		return {};
+	}
+}
+
+export const DEFAULT_ROUTES: Readonly<Record<string, string>> = Object.freeze({ ...ROUTES_BUILTIN, ...envRouteOverrides() });
 
 /** The project's source, linked from About and the boot notes. */
 export const REPO = "https://github.com/dev1lsconf/devos";

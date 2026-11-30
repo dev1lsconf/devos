@@ -27,8 +27,8 @@ import { hideDisplay } from "./display.ts";
 import { createStore } from "./store.ts";
 import { wm, wm$ } from "./wm.ts";
 
-/** Upstream engine documentation site. */
-export const DOCS_URL = "https://docs.unkernel.dev/";
+/** Upstream engine documentation site (override with VITE_DOCS_URL). */
+export const DOCS_URL = (import.meta.env.VITE_DOCS_URL?.trim() || "https://docs.unkernel.dev/").replace(/\/+$/, "") + "/";
 /**
  * The page's look as undocs tokens (style.css: bg, fg, hover, muted, line,
  * accent); the colour mode pinned to the page's (`m`).

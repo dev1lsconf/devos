@@ -8,6 +8,12 @@ import { NetStack, fetchRoutes, wispBackend, type NetSpec, type TailscaleSpec } 
 /** The project's Wisp server. It accepts only the configured page origins (upstream unkernel.dev by default, and localhost for the dev server). */
 const PROJECT_WISP_SERVERS = ["wss://wisp.unkernel.dev:6680/"];
 
+function envWispServers(): string[] {
+	const raw = import.meta.env.VITE_WISP_SERVERS?.trim();
+	if (!raw) return [];
+	return raw.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
 /** A build's Wisp URL: a relative one (`/wisp/`) is on the page's own origin, over ws: or wss: as the page is http: or https:. */
 function wispUrl(u: string): string {
 	if (/^wss?:\/\//i.test(u) || typeof location === "undefined") return u;
@@ -17,11 +23,11 @@ function wispUrl(u: string): string {
 }
 
 /**
- * The page's Wisp servers: the build's (KW_WISP, vite.config.ts), else the
- * project's. A page served elsewhere needs its own: built with KW_WISP, or
- * loaded with ?wisp=, which overrides both.
+ * The page's Wisp servers: VITE_WISP_SERVERS, then the build's KW_WISP,
+ * else the project's. A page served elsewhere needs its own: env/build or ?wisp=.
  */
-export const DEFAULT_WISP_SERVERS: readonly string[] = Object.freeze(__KW_WISP__.length ? __KW_WISP__.map(wispUrl) : PROJECT_WISP_SERVERS);
+const configuredWisp = [...envWispServers(), ...(__KW_WISP__.length ? __KW_WISP__ : [])];
+export const DEFAULT_WISP_SERVERS: readonly string[] = Object.freeze((configuredWisp.length ? configuredWisp : PROJECT_WISP_SERVERS).map(wispUrl));
 
 /** Guest-visible host name to base URL; null or empty: none. */
 type Routes = Record<string, string> | null;

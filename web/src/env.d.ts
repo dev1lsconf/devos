@@ -16,6 +16,16 @@ declare const __KW_BUILD__: {
 /** KW_WISP at build time, split at commas: the page's default Wisp servers (net.ts); empty for the project's own. */
 declare const __KW_WISP__: readonly string[];
 
+/** Optional build-time devOS overrides (VITE_*). */
+interface ImportMetaEnv {
+	readonly VITE_DOCS_URL?: string;
+	readonly VITE_WISP_SERVERS?: string;
+	readonly VITE_ROUTE_OVERRIDES?: string;
+}
+interface ImportMeta {
+	readonly env: ImportMetaEnv;
+}
+
 /**
  * The page's kernel and distro images (vite.config.ts, web/scripts/kernel.ts
  * pageSource()): the base bundle's UP kernel and its SMP one (null without

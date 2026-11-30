@@ -29,10 +29,22 @@ Cross-Origin-Embedder-Policy: require-corp
 
 Also ensure embedded/cross-origin resources send compatible CORP/CORS headers where required. See `web/vite.config.ts` and `vercel.json` for the configured headers.
 
+## Environment/config overrides
+
+Build-time (Vite) variables:
+
+- `VITE_BASE` — base path (`/` for Vercel/root, `/devos/` for GitHub Pages project path).
+- `VITE_DOCS_URL` — Docs window URL (default upstream engine docs).
+- `VITE_WISP_SERVERS` — comma-separated Wisp endpoints, e.g. `wss://wisp.example.com/`.
+- `VITE_ROUTE_OVERRIDES` — JSON object mapping guest hostnames to fetch-route bases, merged over defaults. Example: `VITE_ROUTE_OVERRIDES='{"deb.debian.org":"https://mirror.example.com/deb"}'`
+- `KW_WISP` — legacy/build-time Wisp list supported by `web/vite.config.ts` (`__KW_WISP__`).
+
+Runtime URL params (still supported): `?wisp=...`, `?routes=0`, `?distro=...`, etc. See `web/src/config.ts`.
+
 ## Self-host checklist
 
 1. Build web: `pnpm build:web` (or `bun run --cwd web build`).
 2. Serve `web/.output/public` with COOP/COEP headers.
 3. Confirm `VITE_BASE` matches the mounted path (`/` or subpath).
 4. Validate `/`, service worker/preview routes, and static assets load without COEP/CORP errors.
-5. For custom domains/mirrors/routes, review `web/src/config.ts` and env/build-time settings before changing compatibility endpoints.
+5. For custom domains/mirrors/routes, set env overrides and verify guest network behavior before changing compatibility defaults.
