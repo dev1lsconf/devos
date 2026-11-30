@@ -14,7 +14,7 @@ const PRESS_MS = 1000;
 const tool = "grid h-7 w-7 flex-none place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-fg disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:w-10";
 
 const SECTIONS: Array<{ title: string; desc: string; href: string; label: string }> = [
-	{ title: "devOS docs (official)", desc: "Canonical devOS documentation landing in the repository.", href: "https://github.com/dev1lsconf/devos/tree/main/docs/devos", label: "docs/devos" },
+	{ title: "devOS docs (official)", desc: "Canonical devOS documentation landing in the repository.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/devos/index.md", label: "docs/devos/index.md" },
 	{ title: "Getting started", desc: "Quick start, screenshots, dev commands, and project overview.", href: "https://github.com/dev1lsconf/devos#readme", label: "README" },
 	{ title: "Deployment", desc: "GitHub Pages/Vercel/self-host, VITE_BASE, COOP/COEP, env overrides.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/DEPLOYMENT.md", label: "DEPLOYMENT.md" },
 	{ title: "Branding boundary", desc: "devOS product identity vs upstream unkernel compatibility/attribution.", href: "https://github.com/dev1lsconf/devos/blob/main/docs/devos-branding.md", label: "devos-branding.md" },

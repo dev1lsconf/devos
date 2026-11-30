@@ -28,7 +28,7 @@ import { createStore } from "./store.ts";
 import { wm, wm$ } from "./wm.ts";
 
 /** devOS documentation site (override with VITE_DOCS_URL). */
-export const DOCS_URL = (import.meta.env.VITE_DOCS_URL?.trim() || "https://github.com/dev1lsconf/devos/tree/main/docs/devos").replace(/\/+$/, "") + "/";
+export const DOCS_URL = (import.meta.env.VITE_DOCS_URL?.trim() || "https://github.com/dev1lsconf/devos/blob/main/docs/devos/index.md").replace(/\/+$/, "") + "/";
 /**
  * The page's look as undocs tokens (style.css: bg, fg, hover, muted, line,
  * accent); the colour mode pinned to the page's (`m`).
