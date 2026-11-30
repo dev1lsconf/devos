@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (C) 2026 Pooya Parsa <pooya@pi0.io> -->
-<!-- devOS's maskable icon: the same mark as devos-icon.svg with a full-bleed
+<!-- devOS's maskable icon: the same mark as logo.svg with a full-bleed
      background, so a launcher's circle, squircle or rounded square masks it
      without cutting the badge (the glyph stays inside the 80% safe zone).
      web/public/icon-maskable-512.png and apple-touch-icon.png are rendered

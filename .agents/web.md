@@ -103,7 +103,7 @@ service worker (the preview's relay), `web/public/vm-ws.js` the preview's WebSoc
 `web/public/manifest.webmanifest` makes the page installable (standalone, black); its icons are
 devOS's mark (a rounded badge with the prompt chevron and cursor, the `Mark` of
 `components/icons.tsx`) in the brand's red gradient: `icon-192.png` and `icon-512.png` from
-`assets/devos-icon.svg`, `icon-maskable-512.png` and `apple-touch-icon.png` (full bleed, opaque)
+`assets/logo.svg`, `icon-maskable-512.png` and `apple-touch-icon.png` (full bleed, opaque)
 from `assets/devos-icon-maskable.svg`, and `favicon.svg` plus a two-size `favicon.ico` for the tab
 (index.html). Each PNG is that SVG with `rsvg-convert -w <size> -h <size>`; the ico comes from
 `magick -define icon:auto-resize=32,16`.
