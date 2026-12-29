@@ -501,15 +501,15 @@ function Pad() {
 				if (folder) return; // the folder's layer closes it on a click outside its panel
 				if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.backdrop) setLauncher(false);
 			}}
-			className="fixed inset-0 z-(--z-launcher) flex flex-col items-center bg-(--launcher-dim) pt-[max(28px,calc(var(--st)+20px))] pb-[max(12px,var(--sb))] outline-none backdrop-blur-2xl backdrop-saturate-150 transition-[opacity,scale] duration-200 ease-out starting:scale-105 starting:opacity-0"
+			className="fixed inset-0 z-(--z-launcher) flex flex-col items-center bg-black/70 pt-[max(28px,calc(var(--st)+20px))] pb-[max(12px,var(--sb))] outline-none backdrop-blur-md transition-[opacity,scale] duration-150 ease-out starting:scale-[1.02] starting:opacity-0"
 		>
-			<label className="relative z-20 mb-5 flex w-[min(17rem,calc(100%-32px))] flex-none items-center sm:mb-8">
-				<SearchIcon className="pointer-events-none absolute left-2.5 text-ink/60" />
+			<label className="relative z-20 mb-5 flex w-[min(22rem,calc(100%-32px))] flex-none items-center sm:mb-8">
+				<SearchIcon className="pointer-events-none absolute left-3 text-accent/80" />
 				<input
 					ref={input} type="search" value={query} onChange={(e) => onType(e.target.value)}
-					placeholder="Search" aria-label="Search the apps" aria-controls={opened && !results ? "launcher-folder" : "launcher-grid"}
+					placeholder="Search apps..." aria-label="Search the apps" aria-controls={opened && !results ? "launcher-folder" : "launcher-grid"}
 					aria-activedescendant={hint && cur ? optId(cur) : undefined} autoComplete="off" spellCheck={false}
-					className="h-9 w-full rounded-xl border border-ink/15 bg-ink/10 pr-3 pl-8 text-[14px] text-ink placeholder:text-ink/50 focus:border-ink/30 focus:outline-none max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+					className="h-10 w-full rounded-md border border-line-strong bg-[rgb(10_10_10/0.92)] pr-3 pl-9 font-mono text-[13px] text-fg placeholder:text-faint shadow-[0_0_0_1px_rgba(125,207,255,0.06)] focus:border-accent/50 focus:outline-none max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
 				/>
 			</label>
 			<div data-backdrop="1" className="flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overscroll-contain pr-[max(16px,var(--sr))] pb-4 pl-[max(16px,var(--sl))]">
@@ -521,15 +521,15 @@ function Pad() {
 					{results && !results.length && <p className="col-span-full pt-6 text-center text-ink/60">Nothing matches “{query.trim()}”.</p>}
 				</div>
 			</div>
-			<p aria-live="polite" className={`pointer-events-none relative z-20 min-h-[2.75rem] w-[min(36rem,calc(100%-32px))] flex-none pt-2 text-center text-[12px] text-ink/60 ${hint ? "" : "invisible"}`}>
-				<span className="block truncate">{line}</span>
-				<span className="mt-1 block font-mono text-[11px] text-ink/40 max-sm:hidden">
+			<p aria-live="polite" className={`pointer-events-none relative z-20 min-h-[2.75rem] w-[min(36rem,calc(100%-32px))] flex-none pt-2 text-center font-mono text-[12px] text-faint ${hint ? "" : "invisible"}`}>
+				<span className="block truncate text-fg/80">{line}</span>
+				<span className="mt-1 block text-[11px] text-faint max-sm:hidden">
 					↵ open · arrows select · esc {folder ? "back" : "close"}
 					{!coarse && <>
 						{" · "}
 						<span title={`${PREFIX}, then a key: the page's shortcuts`} onMouseDown={(e) => e.preventDefault()} onClick={showShortcuts}
-							className="pointer-events-auto cursor-pointer whitespace-nowrap hover:text-ink/70">
-							{PREFIX.split("-").map((k) => <kbd key={k} className="mr-0.5 rounded-[4px] border border-ink/20 px-1 font-mono text-[10px]">{k}</kbd>)} shortcuts
+							className="pointer-events-auto cursor-pointer whitespace-nowrap hover:text-fg">
+							{PREFIX.split("-").map((k) => <kbd key={k} className="mr-0.5 rounded border border-line bg-black/40 px-1 font-mono text-[10px] text-muted">{k}</kbd>)} shortcuts
 						</span>
 					</>}
 				</span>

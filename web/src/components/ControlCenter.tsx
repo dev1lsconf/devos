@@ -73,8 +73,8 @@ function Tile({ id, label, title, icon, on, busy, onClick }: {
 }) {
 	return (
 		<button id={id} type="button" title={title} aria-label={label} aria-pressed={on} aria-busy={busy || undefined} onClick={() => { if (!busy) onClick(); }}
-			className={`flex size-8 flex-none items-center justify-center rounded border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink/50 pointer-coarse:size-(--hit) ${
-				on ? "bg-ink/[0.22] text-fg" : "bg-ink/[0.08] text-muted hover:bg-ink/[0.14] hover:text-fg"} ${busy ? "opacity-60" : ""}`}>
+			className={`flex size-8 flex-none items-center justify-center rounded-[4px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 pointer-coarse:size-(--hit) ${
+				on ? "border-accent/35 bg-accent/15 text-accent" : "border-line bg-ink/[0.04] text-muted hover:bg-ink/[0.1] hover:text-fg"} ${busy ? "opacity-60" : ""}`}>
 			<span aria-hidden="true" className="flex">{icon}</span>
 		</button>
 	);
@@ -234,10 +234,10 @@ export function ControlCenter(props: PopoverProps) {
 			{(pick) => (
 				<>
 					<div className="flex min-w-0 items-center gap-2 px-3 pt-2 pb-2.5">
-						<p className="flex min-w-0 flex-1 items-center gap-2 font-sans text-[12px]">
-							<span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: DOT[ph] }} />
+						<p className="flex min-w-0 flex-1 items-center gap-2 font-mono text-[12px]">
+							<span aria-hidden="true" className="size-2 flex-none rounded-full shadow-[0_0_8px_currentColor]" style={{ background: DOT[ph], color: DOT[ph] }} />
 							<span className="truncate text-fg">{label}</span>
-							{up != null && <span className="flex-none text-[11.5px] text-faint tabular-nums" title="The guest's uptime">up {fmtUptime(up)}</span>}
+							{up != null && <span className="flex-none text-[10px] text-faint tabular-nums" title="The guest's uptime">up {fmtUptime(up)}</span>}
 						</p>
 						<div role="group" aria-label="Quick settings" className="flex flex-none items-center gap-1.5">
 							{tiles(pick)}
@@ -245,15 +245,15 @@ export function ControlCenter(props: PopoverProps) {
 					</div>
 					<div className="px-3 pb-2">
 						<div className="grid grid-cols-2 gap-1.5">
-							<button type="button" onClick={cycleTheme} className="rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5 text-left text-[11.5px] text-muted hover:bg-ink/[0.08] hover:text-fg">
-								<div className="text-faint">Theme</div><div className="text-fg capitalize">{theme}</div>
+							<button type="button" onClick={cycleTheme} className="rounded-md border border-line bg-ink/[0.03] px-2 py-1.5 text-left font-mono text-[11px] text-muted hover:border-accent/30 hover:bg-accent/6 hover:text-fg">
+								<div className="text-[10px] uppercase tracking-[0.06em] text-faint">Theme</div><div className="mt-0.5 text-fg capitalize">{theme}</div>
 							</button>
-							<button type="button" onClick={() => { const v = !reduceFx; setReducedEffects(v); setReduceFx(v); }} className="rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5 text-left text-[11.5px] text-muted hover:bg-ink/[0.08] hover:text-fg">
-								<div className="text-faint">Effects</div><div className="text-fg">{reduceFx ? "Reduced" : "Normal"}</div>
+							<button type="button" onClick={() => { const v = !reduceFx; setReducedEffects(v); setReduceFx(v); }} className="rounded-md border border-line bg-ink/[0.03] px-2 py-1.5 text-left font-mono text-[11px] text-muted hover:border-accent/30 hover:bg-accent/6 hover:text-fg">
+								<div className="text-[10px] uppercase tracking-[0.06em] text-faint">Effects</div><div className="mt-0.5 text-fg">{reduceFx ? "Reduced" : "Normal"}</div>
 							</button>
 						</div>
-						<div className="mt-1.5 flex items-center gap-2 rounded-lg border border-line bg-ink/[0.04] px-2 py-1.5">
-							<span className="text-[11.5px] text-faint">Font</span>
+						<div className="mt-1.5 flex items-center gap-2 rounded-md border border-line bg-ink/[0.03] px-2 py-1.5">
+							<span className="font-mono text-[10px] uppercase tracking-[0.06em] text-faint">Font</span>
 							<button type="button" className="btn btn-sm !h-6 !px-2" onClick={fontDown} aria-label="Decrease font size">-</button>
 							<span className="min-w-10 text-center font-mono text-[12px] text-fg">{fontSize}px</span>
 							<button type="button" className="btn btn-sm !h-6 !px-2" onClick={fontUp} aria-label="Increase font size">+</button>
