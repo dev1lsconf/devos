@@ -64,6 +64,8 @@ const SUSPEND_TOAST_MS = 20000;
 
 const padLayout = (v: string | null): PadLayout => (v === "keys" ? v : "gamepad");
 const themePref = (v: string | null): UiState["theme"] => (v === "dark" || v === "light" || v === "hacker" ? v : "auto");
+/** The stored theme, Hacker while nothing is stored (index.html's first paint picks the same one). */
+const themeState = (v: string | null): UiState["theme"] => (v === null ? "hacker" : themePref(v));
 const termGlassPref = (v: string | null): UiState["termGlass"] => (v === "on" ? "on" : "off");
 
 interface BrowserInfo { name: string; v: number; ios?: boolean }
@@ -176,7 +178,7 @@ export function createUi(cfg: Config) {
 			: null,
 		distro: cfg.distro ? { name: cfg.distro.name, image: cfg.distro.imageId ?? "", url: cfg.distro.url } : null,
 		ctrl: false, keysOn: false, pasteOpen: false, ask: null, paused: false, prefix: false,
-		fontPref, fontSize: cfg.fontSize, theme: themePref(store("theme")), shownTheme: "dark", termTheme: themePref(store("termtheme")), termGlass: termGlassPref(store("termglass")), copyText: null,
+		fontPref, fontSize: cfg.fontSize, theme: themeState(store("theme")), shownTheme: "dark", termTheme: themePref(store("termtheme")), termGlass: termGlassPref(store("termglass")), copyText: null,
 		display: { attached: false, width: 0, height: 0, keyboard: false, mouse: false, tablet: false,
 			rotate: store("fbRotate") === "1", layout: padLayout(store("padLayout")),
 			touchMode: store("touchMode") === "trackpad" ? "trackpad" : "mouse",
