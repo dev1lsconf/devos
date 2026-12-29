@@ -169,18 +169,18 @@ function BarMenu({ id, menuId, title, label, header, items, className = "", chil
 }
 
 /** The applets, left to right: each its id (its item is #tb-<id>, its panel #tb-<id>-panel), its item and its panel. */
-const APPLETS: { id: string; Item: ComponentType<AppletItemProps>; Panel: ComponentType<PopoverProps> }[] = [
+const APPLETS: { id: string; Item: ComponentType<AppletItemProps>; Panel: ComponentType<PopoverProps>; secondary?: boolean }[] = [
 	{ id: "cpu", Item: CpuItem, Panel: CpuPanel },
 	{ id: "mem", Item: MemoryItem, Panel: MemoryPanel },
-	{ id: "disk", Item: DiskItem, Panel: DiskPanel },
+	{ id: "disk", Item: DiskItem, Panel: DiskPanel, secondary: true },
 	{ id: "net", Item: NetworkItem, Panel: NetworkPanel },
-	{ id: "ports", Item: PortsItem, Panel: PortsPanel },
-	{ id: "display", Item: DisplayItem, Panel: DisplayPanel },
+	{ id: "ports", Item: PortsItem, Panel: PortsPanel, secondary: true },
+	{ id: "display", Item: DisplayItem, Panel: DisplayPanel, secondary: true },
 	{ id: "media", Item: MediaItem, Panel: MediaPanel },
-	{ id: "bt", Item: BluetoothItem, Panel: BluetoothPanel },
-	{ id: "serial", Item: SerialItem, Panel: SerialPanel },
-	{ id: "usb", Item: UsbItem, Panel: UsbPanel },
-	{ id: "transfers", Item: TransfersItem, Panel: TransfersPanel },
+	{ id: "bt", Item: BluetoothItem, Panel: BluetoothPanel, secondary: true },
+	{ id: "serial", Item: SerialItem, Panel: SerialPanel, secondary: true },
+	{ id: "usb", Item: UsbItem, Panel: UsbPanel, secondary: true },
+	{ id: "transfers", Item: TransfersItem, Panel: TransfersPanel, secondary: true },
 ];
 
 /** How long the mouse rests on an item, with no popover open, before its popover opens (ms). */
@@ -331,7 +331,11 @@ export function TopBar() {
 						<ErrIcon size={16} />{errors > 0 && <span className="font-mono text-[12px]">{errors}</span>}
 					</BarButton>
 				)}
-				{APPLETS.map(({ id, Item }) => <Item key={id} open={pop?.view === id} onToggle={(kb) => toggle(id, kb)} />)}
+				{APPLETS.map(({ id, Item, secondary }) => (
+					<span key={id} className={secondary ? "tb-secondary" : undefined}>
+						<Item open={pop?.view === id} onToggle={(kb) => toggle(id, kb)} />
+					</span>
+				))}
 				<BarSep />
 				<button id="tb-status" type="button" title={ccOn ? undefined : `Control Center: ${label}`}
 					aria-label={`Control Center: ${label}`} aria-haspopup="dialog" aria-expanded={ccOn} aria-controls={ccOn ? "tb-cc" : undefined}

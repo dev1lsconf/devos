@@ -168,43 +168,53 @@ export function Onboarding() {
 		ui.applyBootPreset(id);
 		ui.closeOnboarding(true);
 	};
+	const quick = (label: string, run: () => void, primary = false) => (
+		<button type="button" className={primary ? "btn btn-primary !h-8" : "btn !h-8"} onClick={run}>{label}</button>
+	);
 	return (
 		<Dialog id="onboarding" open={open} onCancel={close} size="sheet" labelledBy="onboarding-title" describedBy="onboarding-msg"
-			className="!w-[min(720px,calc(100vw-24px))] !text-left">
+			className="!w-[min(760px,calc(100vw-24px))] !text-left !font-mono">
 			{open && (
 				<div className="p-0">
 					<div className="flex items-start gap-4 border-b border-line pb-4">
 						<div className="min-w-0 flex-1">
 							<DevOsAscii className="mb-3" />
-							<h2 id="onboarding-title" className="text-[18px] font-semibold leading-tight text-fg">Welcome to devOS</h2>
+							<p className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-accent">dev1lsconf/devos · browser linux desktop</p>
+							<h2 id="onboarding-title" className="font-sans text-[20px] font-semibold leading-tight text-fg">Welcome to devOS</h2>
 							<p id="onboarding-msg" className="mt-1 text-[13px] leading-relaxed text-muted">
-								A browser-first Linux desktop. Run real Linux in WebAssembly, keep your work in <span className="font-medium text-fg">/data</span>, and boot with presets that fit your workflow.
+								Linux real en WebAssembly, con escritorio hacker/mono. Tus cambios viven en <span className="font-medium text-fg">/data</span> en este navegador.
 							</p>
+							<div className="mt-3 flex flex-wrap gap-2">
+								{quick("Abrir Settings", () => { ui.closeOnboarding(true); openSection("desktop"); }, true)}
+								{quick("Ver log del kernel", () => { ui.closeOnboarding(true); openSection("log"); })}
+								{quick("Copiar diagnóstico", () => void ui.copyDiagnostics())}
+								{quick("Reiniciar", () => void ui.confirmReboot())}
+							</div>
 						</div>
 					</div>
 
 					<div className="mt-4 grid gap-4 md:grid-cols-2">
-						<section className="rounded-xl border border-line bg-surface/40 p-4">
-							<h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">What to know</h3>
-							<ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-muted">
-								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">1</span><span><span className="font-medium text-fg">Persistent data.</span> Files and root overlay changes live in <code className="rounded bg-bg px-1 py-0.5 text-[12px] text-fg">/data</code> in this browser profile.</span></li>
-								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">2</span><span><span className="font-medium text-fg">Storage controls.</span> <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("storage"); }}>Settings → Storage</button> has Export, Import, Reset, and Safe mode.</span></li>
-								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-line text-[11px] text-fg">3</span><span><span className="font-medium text-fg">Shortcuts.</span> Press <kbd className="rounded border border-line bg-bg px-1.5 py-0.5 text-[11px] text-fg">Ctrl-A</kbd> / <kbd className="rounded border border-line bg-bg px-1.5 py-0.5 text-[11px] text-fg">⌘J</kbd>, then a key. See <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("keys"); }}>Keyboard</button>.</span></li>
+						<section className="rounded-md border border-line bg-bg/40 p-4">
+							<h3 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">Qué saber</h3>
+							<ul className="mt-3 space-y-3 text-[12px] leading-relaxed text-muted">
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded border border-line text-[10px] text-accent">1</span><span><span className="font-medium text-fg">Persistencia.</span> Archivos y cambios del root overlay quedan en <code className="rounded bg-surface px-1 py-0.5 text-[11px] text-fg">/data</code>.</span></li>
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded border border-line text-[10px] text-accent">2</span><span><span className="font-medium text-fg">Storage/Recovery.</span> <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("storage"); }}>Settings → Storage</button>: export/import/reset y safe mode.</span></li>
+								<li className="flex gap-3"><span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded border border-line text-[10px] text-accent">3</span><span><span className="font-medium text-fg">Atajos.</span> <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] text-fg">Ctrl-A</kbd> / <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] text-fg">⌘J</kbd> y una tecla. Ver <button type="button" className="underline decoration-line underline-offset-2 hover:text-fg" onClick={() => { ui.closeOnboarding(true); openSection("keys"); }}>Keyboard</button>.</span></li>
 							</ul>
 						</section>
 
-						<section className="rounded-xl border border-line bg-surface/40 p-4">
-							<h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">Boot presets</h3>
-							<p className="mt-2 text-[12px] leading-relaxed text-muted">Pick a preset to prefill settings. Reboot to apply.</p>
+						<section className="rounded-md border border-line bg-bg/40 p-4">
+							<h3 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">Boot presets</h3>
+							<p className="mt-2 text-[12px] leading-relaxed text-muted">Elegí un preset (aplica al reiniciar).</p>
 							<div className="mt-3 grid gap-2">
 								{BOOT_PRESETS.map((p) => (
-									<button key={p.id} type="button" className="group rounded-lg border border-line bg-bg/40 px-3 py-2.5 text-left transition hover:border-line-strong hover:bg-bg/70 focus-visible:outline-2 focus-visible:outline-accent"
+									<button key={p.id} type="button" className="group rounded-md border border-line bg-surface/40 px-3 py-2.5 text-left transition hover:border-accent/40 hover:bg-accent/6 focus-visible:outline-2 focus-visible:outline-accent"
 										onClick={() => pickPreset(p.id)}>
 										<div className="flex items-center justify-between gap-3">
-											<span className="text-[13px] font-medium text-fg">{p.label}</span>
-											<span className="text-[11px] text-faint group-hover:text-muted">Select</span>
+											<span className="text-[12px] font-medium text-fg">{p.label}</span>
+											<span className="font-mono text-[10px] text-faint group-hover:text-accent">select</span>
 										</div>
-										<p className="mt-0.5 text-[12px] leading-relaxed text-muted">{p.desc}</p>
+										<p className="mt-0.5 text-[11px] leading-relaxed text-muted">{p.desc}</p>
 									</button>
 								))}
 							</div>
@@ -212,8 +222,8 @@ export function Onboarding() {
 					</div>
 
 					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-						<p className="text-[12px] text-faint">You can reopen this from Settings → About.</p>
-						<AlertButton id="onboarding-close" kind="primary" className="!flex-none !min-w-[120px]" onClick={close}>Get started</AlertButton>
+						<p className="text-[11px] text-faint">Repo: <a className="text-muted underline decoration-line underline-offset-2 hover:text-fg" href="https://github.com/dev1lsconf/devos" target="_blank" rel="noreferrer">github.com/dev1lsconf/devos</a> · reabrir en Settings → About.</p>
+						<AlertButton id="onboarding-close" kind="primary" className="!flex-none !min-w-[140px]" onClick={close}>Entrar a devOS</AlertButton>
 					</div>
 				</div>
 			)}

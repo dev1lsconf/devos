@@ -56,18 +56,18 @@ type Kind = "open" | "close" | "minimize" | "restore" | "flip";
 interface Rect { x: number; y: number; w: number; h: number }
 
 /** Each effect's length (ms), and the least an interrupted one's way back takes. */
-const MS: Record<Kind, number> = { minimize: 300, restore: 280, open: 170, close: 140, flip: 200 };
-const MIN_MS = 80;
+const MS: Record<Kind, number> = { minimize: 260, restore: 240, open: 140, close: 110, flip: 150 };
+const MIN_MS = 70;
 /** Each effect's curve: minimize eases in (it speeds into the Dock), restore and the others ease out. */
 const EASE: Record<Kind, string> = {
-	minimize: "cubic-bezier(.4, 0, .7, .4)",
-	restore: "cubic-bezier(.3, .6, .6, 1)",
-	open: "cubic-bezier(.2, .8, .2, 1)",
+	minimize: "cubic-bezier(.4, 0, .8, .2)",
+	restore: "cubic-bezier(.2, .9, .2, 1)",
+	open: "cubic-bezier(.2, .9, .2, 1)",
 	close: "cubic-bezier(.4, 0, 1, 1)",
-	flip: "cubic-bezier(.2, .8, .2, 1)",
+	flip: "cubic-bezier(.2, .9, .2, 1)",
 };
 /** Open grows from this scale, close shrinks to it (around the window's centre); no tile: minimize shrinks to INPLACE. */
-const OPEN_FROM = 0.94, CLOSE_TO = 0.94, INPLACE = 0.7;
+const OPEN_FROM = 0.96, CLOSE_TO = 0.96, INPLACE = 0.78;
 /**
  * The genie's middle, at `at` of the way (in eased progress): how far the
  * width, the height, the centre's x and the bottom edge have gone from the

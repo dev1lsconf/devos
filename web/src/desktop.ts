@@ -111,7 +111,7 @@ export const PHOTOS: Photo[] = [
 	{ id: "in9-n0JwgZ0", author: "Breno Machado", w: 5184, h: 3456, src: "in9-n0JwgZ0", raw: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07" },
 ];
 
-export const DEFAULT_PREFS: Prefs = { wallpaper: { kind: "random" }, dim: DIM_DEFAULT, blur: false, last: null };
+export const DEFAULT_PREFS: Prefs = { wallpaper: { kind: "preset", id: "mono-grid" }, dim: 0.15, blur: false, last: null };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length < 200;

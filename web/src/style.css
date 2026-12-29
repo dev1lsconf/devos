@@ -227,9 +227,9 @@
 	--popover-border: #333;
 	--popover-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 12px 36px rgb(0 0 0 / 70%);
 	--wm-border: #242424;
-	--wm-border-focus: color-mix(in srgb, var(--color-accent) 70%, #1a1a1a);
-	--wm-shadow: 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
-	--wm-shadow-focus: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent), 0 0 24px color-mix(in srgb, var(--color-accent) 10%, transparent), 0 22px 64px rgb(0 0 0 / 80%);
+	--wm-border-focus: color-mix(in srgb, var(--color-accent) 78%, #1a1a1a);
+	--wm-shadow: 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 36px rgb(0 0 0 / 52%), 0 4px 10px rgb(0 0 0 / 28%);
+	--wm-shadow-focus: 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent), 0 0 28px color-mix(in srgb, var(--color-accent) 14%, transparent), 0 26px 74px rgb(0 0 0 / 84%);
 	--wm-title-bg: #050505;
 	--wm-title-bg-focus: #0d1117;
 	--wm-title-line: #242424;
@@ -538,11 +538,11 @@
    (data-on) and out. Maximized, its target meets the workspace's edges. */
 .wm-snap {
 	position: absolute; pointer-events: none; border-radius: 4px;
-	border: 1px solid; border-color: var(--glass-border);
-	background: var(--wm-snap-bg);
+	border: 1px solid; border-color: color-mix(in srgb, var(--color-accent) 35%, var(--glass-border));
+	background: color-mix(in srgb, var(--color-accent) 8%, var(--wm-snap-bg));
 	box-shadow: var(--wm-snap-shadow);
-	opacity: 0; transform: scale(.97);
-	transition: opacity .12s ease-out, transform .16s cubic-bezier(.2, .8, .2, 1);
+	opacity: 0; transform: scale(.985);
+	transition: opacity .08s ease-out, transform .1s cubic-bezier(.2, .9, .2, 1);
 }
 .wm-snap[data-on] { opacity: 1; transform: none; }
 .wm-snap[data-zone="max"] { border-radius: 0; }
@@ -673,6 +673,8 @@
 	/* Off, unavailable or empty: dimmer than the rest but legible (two thirds of the bar's colour), with the same shadow and plate. */
 	.tb-off { color: --alpha(var(--color-fg) / 64%); }
 	@media (max-width: 639.98px) { .tb-wide { display: none; } .tb-status-label { display: none; } .tb-sep { margin: 0 3px; } }
+.tb-secondary { display: contents; }
+@media (max-width: 1100px) { .tb-secondary { display: none; } }
 	.tb-right .tb-btn {
 		min-width: 0; padding: 0 var(--tb-pad);
 		/* Stroke icons a little heavier than elsewhere (icons.tsx draws 2 of 24 units): they are small and over the wallpaper. */

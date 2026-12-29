@@ -1,38 +1,48 @@
 # devOS
 
-**devOS** is a browser-first Linux desktop: a real Linux environment running in WebAssembly, wrapped in a hackable, product-focused desktop experience.
+**devOS** es un escritorio Linux browser-first: un entorno Linux real corriendo en WebAssembly, envuelto en una experiencia de escritorio hackeable con estética hacker/mono.
 
-Built and maintained by [dev1lsconf](https://github.com/dev1lsconf). devOS keeps upstream engine compatibility where required and gives clear attribution to [unkernel](https://github.com/pithings/unkernel).
+Proyecto de [dev1lsconf](https://github.com/dev1lsconf).  
+Repositorio: **https://github.com/dev1lsconf/devos**
+
+> devOS mantiene compatibilidad técnica con el engine upstream donde hace falta y da atribución clara a [unkernel](https://github.com/pithings/unkernel).
 
 <p align="center">
-  <a href="https://web-jade-two-n69m5omwaf.vercel.app/"><b>Live devOS</b></a> ·
-  <a href="https://github.com/dev1lsconf/devos"><b>Repository</b></a> ·
+  <a href="https://web-jade-two-n69m5omwaf.vercel.app/"><b>Live demo</b></a> ·
+  <a href="https://github.com/dev1lsconf/devos"><b>GitHub: dev1lsconf/devos</b></a> ·
   <a href="docs/ROADMAP.md"><b>Roadmap</b></a> ·
   <a href="docs/devos-branding.md"><b>Branding boundary</b></a>
 </p>
 
-## What devOS focuses on
+## Qué es devOS
 
-- **Desktop-first UX** — onboarding, boot presets, themes, windowed apps, and a workflow that feels like a personal OS.
-- **Real Linux in the browser** — run Linux user space with persistent `/data`, networking, display/sound options, and app installs.
-- **Hackable fork** — devOS evolves as its own product while preserving required runtime/build compatibility.
-- **Clear attribution** — upstream engine credit stays visible; technical compatibility identifiers remain where needed.
+- **Desktop-first UX** — onboarding, presets de boot, temas, ventanas/apps y un flujo que se siente como un OS personal.
+- **Linux real en el navegador** — espacio de usuario Linux con `/data` persistente, red, display/audio y apps instalables.
+- **UI hacker/mono** — barra superior estilo tiling/Hyprland, launcher, control center y tema oscuro por defecto.
+- **Fork hackeable** — devOS evoluciona como producto propio manteniendo compatibilidad técnica donde hace falta.
+- **Atribución clara** — el crédito al engine upstream sigue visible.
+
+## Links
+
+- **GitHub (repo):** https://github.com/dev1lsconf/devos
+- **Live demo:** https://web-jade-two-n69m5omwaf.vercel.app/
+- **Upstream engine:** https://github.com/pithings/unkernel
 
 ## Quick start
 
 ```sh
+git clone https://github.com/dev1lsconf/devos.git
+cd devos
 pnpm install
 pnpm dev:web
 ```
 
-Useful checks:
+Checks útiles:
 
 ```sh
 pnpm typecheck:web
 pnpm build:web
 ```
-
-Live demo: **https://web-jade-two-n69m5omwaf.vercel.app/**
 
 ## Screenshots
 
