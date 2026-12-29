@@ -142,15 +142,15 @@ export function CommandPalette() {
 
 	return (
 		<div id="command-palette" role="dialog" aria-modal="true" aria-label={pal.mode === "switcher" ? "Window switcher" : "Command palette"}
-			className="fixed inset-0 z-(--z-launcher) flex items-start justify-center bg-black/35 px-4 pt-[min(12vh,72px)] backdrop-blur-sm"
+			className="fixed inset-0 z-(--z-launcher) flex items-start justify-center bg-black/55 px-4 pt-[min(12vh,72px)]"
 			onMouseDown={(e) => { if (e.target === e.currentTarget) ui.closePalette(); }} onKeyDown={onKey}>
-			<div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-surface/95 shadow-2xl backdrop-blur-xl">
+			<div className="w-full max-w-2xl overflow-hidden rounded-md border border-line-strong bg-[rgb(8_8_8/0.96)] shadow-[0_0_0_1px_rgba(125,207,255,0.08),0_24px_80px_rgba(0,0,0,0.75)]">
 				<label className="flex items-center gap-2 border-b border-line px-4">
-					<SearchIcon className="text-faint" />
+					<SearchIcon className="text-accent" />
 					<input ref={input} value={pal.query} onChange={(e) => ui.setPaletteQuery(e.target.value)}
 						placeholder={pal.mode === "switcher" ? "Switch window…" : "Search windows, apps, commands…"}
-						aria-label="Command palette search" className="h-12 w-full bg-transparent text-[14px] text-fg outline-none placeholder:text-faint" />
-					<span className="hidden font-mono text-[11px] text-faint sm:block">Esc</span>
+						aria-label="Command palette search" className="h-12 w-full bg-transparent font-mono text-[13px] text-fg outline-none placeholder:text-faint" />
+					<span className="hidden rounded border border-line bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-faint sm:block">esc</span>
 				</label>
 				<div ref={list} className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
 					{!flat.length && <p className="px-3 py-6 text-center text-[13px] text-faint">No results.</p>}
@@ -163,14 +163,14 @@ export function CommandPalette() {
 								return (
 									<button key={item.id} data-idx={idx} type="button" disabled={item.disabled}
 										onMouseEnter={() => setSel(idx)} onClick={() => run(item)}
-										className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors ${on ? "bg-ink/10 text-fg" : "text-muted hover:bg-ink/6 hover:text-fg"} ${item.disabled ? "opacity-45" : ""}`}>
-										<span className="flex size-6 flex-none items-center justify-center">{item.icon}</span>
+										className={`flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors ${on ? "bg-accent/12 text-fg ring-1 ring-accent/25" : "text-muted hover:bg-ink/6 hover:text-fg"} ${item.disabled ? "opacity-45" : ""}`}>
+										<span className={`flex size-6 flex-none items-center justify-center ${on ? "text-accent" : ""}`}>{item.icon}</span>
 										<span className="min-w-0 flex-1">
-											<span className="block truncate text-[13px]">{item.title}</span>
-											{item.detail && <span className="block truncate text-[11.5px] text-faint">{item.detail}</span>}
+											<span className="block truncate font-mono text-[13px]">{item.title}</span>
+											{item.detail && <span className="block truncate text-[11px] text-faint">{item.detail}</span>}
 										</span>
-										{item.recent && !q(pal.query) && <span className="text-[10px] uppercase tracking-[0.06em] text-faint">Recent</span>}
-										{item.key && <span className="font-mono text-[11px] text-faint">{item.key}</span>}
+										{item.recent && !q(pal.query) && <span className="text-[10px] uppercase tracking-[0.06em] text-faint">recent</span>}
+										{item.key && <span className="rounded border border-line bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-faint">{item.key}</span>}
 									</button>
 								);
 							})}

@@ -80,7 +80,7 @@ export function Workspace() {
 		return () => wm.attachWorkspace(null);
 	}, []);
 	return (
-		<div id="workspace" ref={ref} className="absolute isolate top-[calc(var(--st)+var(--tb-space,0px))] right-(--sr) bottom-0 left-(--sl)">
+		<div id="workspace" ref={ref} className="absolute isolate top-[calc(var(--st)+var(--tb-space,0px)+var(--ws-gap))] right-[calc(var(--sr)+var(--ws-gap))] bottom-[var(--ws-gap)] left-[calc(var(--sl)+var(--ws-gap))]">
 			{s.compact && <WallpaperCredit />}
 			{!s.compact && <ResourcesWidget />}
 			<SnapPreview />

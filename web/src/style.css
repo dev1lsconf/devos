@@ -61,6 +61,7 @@
 	--wm-strip: 30px;
 	--wm-edge: 8px;
 	--wm-btn: 30px;
+	--ws-gap: 6px;
 	/* The one bar at the top (#topbar below, in the manner of waybar): it holds
 	   the app menu and the launcher, the pinned apps and the window tiles
 	   (#dock) and the applets, so it is tall enough for a tile and its running
@@ -205,11 +206,11 @@
 	--color-fg: #f2f2f2;
 	--color-muted: #b3b3b3;
 	--color-faint: #808080;
-	--color-ok: #d9d9d9;
-	--color-warn: #bfbfbf;
-	--color-err: #fff;
-	--color-off: #737373;
-	--color-accent: #fff;
+	--color-ok: #9ece6a;
+	--color-warn: #e0af68;
+	--color-err: #f7768e;
+	--color-off: #565f89;
+	--color-accent: #7dcfff;
 	--color-ink: #fff;
 	--tb-shadow: none;
 	--tb-solid: rgb(0 0 0 / 96%);
@@ -226,11 +227,11 @@
 	--popover-border: #333;
 	--popover-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 12px 36px rgb(0 0 0 / 70%);
 	--wm-border: #242424;
-	--wm-border-focus: var(--color-accent);
+	--wm-border-focus: color-mix(in srgb, var(--color-accent) 70%, #1a1a1a);
 	--wm-shadow: 0 0 0 1px rgb(255 255 255 / 3%), 0 14px 40px rgb(0 0 0 / 65%);
-	--wm-shadow-focus: 0 0 0 1px rgb(255 255 255 / 12%), 0 22px 64px rgb(0 0 0 / 80%);
+	--wm-shadow-focus: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent), 0 0 24px color-mix(in srgb, var(--color-accent) 10%, transparent), 0 22px 64px rgb(0 0 0 / 80%);
 	--wm-title-bg: #050505;
-	--wm-title-bg-focus: #0a0a0a;
+	--wm-title-bg-focus: #0d1117;
 	--wm-title-line: #242424;
 	--wm-snap-bg: rgb(255 255 255 / 8%);
 	--wm-snap-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 16px 48px rgb(0 0 0 / 45%);
@@ -561,7 +562,7 @@
 	scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #333 transparent;
 	overscroll-behavior: contain;
 	--term-font-family: var(--font-mono);
-	--term-fg: #ededed; --term-bg: #000; --term-cursor: #ededed;
+	--term-fg: #c0caf5; --term-bg: #000; --term-cursor: #7dcfff;
 	--term-selection-bg: rgb(255 255 255 / 22%);
 	--term-color-0: #333333; --term-color-1: #ff6166; --term-color-2: #45d483; --term-color-3: #f5a524;
 	--term-color-4: #52a8ff; --term-color-5: #c472fb; --term-color-6: #0ac7b4; --term-color-7: #d4d4d4;
@@ -644,6 +645,7 @@
 #topbar :focus-visible { outline-offset: -2px; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 1px; height: 100%; min-width: 0; }
 .tb-left { flex: 0 1 auto; }
+.tb-sep { flex: none; width: 1px; height: 14px; margin: 0 6px; background: color-mix(in srgb, var(--color-fg) 14%, transparent); }
 /* The status cluster: each control as wide as its content plus --tb-pad a
    side, --tb-gap between them, so the space between any two is even
    (2 x --tb-pad + --tb-gap). The bar itself is solid, so it needs no plate
@@ -654,18 +656,20 @@
 	   components layer, so utilities such as text-err win). */
 	.tb-btn {
 		position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
-		height: calc(var(--tb-h) - 6px); min-width: 28px; padding: 0 8px; border-radius: 4px;
-		color: var(--color-fg); transition: background-color .12s, color .12s;
-		&:hover, &[aria-expanded="true"], &[aria-pressed="true"] { background: --alpha(var(--color-ink) / 16%); color: var(--color-fg); }
-		&:active { background: --alpha(var(--color-ink) / 22%); }
+		height: calc(var(--tb-h) - 8px); min-width: 28px; padding: 0 8px; border-radius: 4px;
+		color: var(--color-fg); transition: background-color .12s, color .12s, box-shadow .12s;
+		&:hover, &[aria-expanded="true"], &[aria-pressed="true"] { background: --alpha(var(--color-ink) / 14%); color: var(--color-fg); }
+		&:active { background: --alpha(var(--color-ink) / 20%); }
 		& > svg, & > [data-ts] > svg { flex: none; filter: drop-shadow(var(--tb-shadow)); }
 		@media (pointer: coarse) { min-width: 36px; height: calc(var(--tb-h) - 4px); }
 	}
-	.tb-app { flex: 0 1 auto; min-width: 0; justify-content: flex-start; gap: 7px; padding: 0 8px; }
-	.tb-detail { color: --alpha(var(--color-fg) / 55%); }
+	.tb-app { flex: 0 1 auto; min-width: 0; justify-content: flex-start; gap: 7px; padding: 0 8px; font-family: var(--font-mono); }
+	.tb-detail { color: --alpha(var(--color-fg) / 50%); font-size: 11px; }
+	.tb-status-pill { gap: 6px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--color-fg) 10%, transparent); background: --alpha(var(--color-ink) / 5%); }
+	.tb-status-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .02em; }
 	/* Off, unavailable or empty: dimmer than the rest but legible (two thirds of the bar's colour), with the same shadow and plate. */
 	.tb-off { color: --alpha(var(--color-fg) / 64%); }
-	@media (max-width: 639.98px) { .tb-wide { display: none; } }
+	@media (max-width: 639.98px) { .tb-wide { display: none; } .tb-status-label { display: none; } }
 	.tb-right .tb-btn {
 		min-width: 0; padding: 0 var(--tb-pad);
 		/* Stroke icons a little heavier than elsewhere (icons.tsx draws 2 of 24 units): they are small and over the wallpaper. */
@@ -724,23 +728,26 @@
    square on the bar; hovered or pressed (its window has the focus), a
    stronger grey tint and edge, the face's own size. */
 /* A long press opens the tile's menu (Dock.tsx useTileMenu), not iOS's callout. */
-.dock-tile { width: var(--dock-tile); height: calc(var(--dock-tile) + 7px); color: var(--color-fg); -webkit-touch-callout: none; }
+.dock-tile { width: var(--dock-tile); height: calc(var(--dock-tile) + 7px); color: var(--color-muted); -webkit-touch-callout: none; }
 .dock-face {
 	display: grid; place-items: center; width: var(--dock-tile); height: var(--dock-tile); border-radius: 4px;
-	border: 1px solid --alpha(var(--color-ink) / 7%); background: var(--dock-face-bg);
-	transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s;
+	border: 1px solid transparent; background: transparent;
+	transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s, color .15s;
 }
 .dock-face > svg { filter: drop-shadow(0 1px 1px --alpha(var(--color-bg) / 45%)); }
 /* An app's own colours (Dock.tsx Tile colors, as its launcher tile's): a round disc under its icon; the face stays the taskbar's flat face. */
 .dock-disc { display: grid; place-items: center; width: 76%; height: 76%; border-radius: 50%; }
 .dock-disc > svg { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%)); }
 :root[data-theme="light"] .dock-disc { color: #ededed; }
+.dock-tile:hover { color: var(--color-fg); }
 .dock-tile:hover .dock-face {
-	border-color: --alpha(var(--color-ink) / 16%); background: rgb(128 128 128 / 26%);
+	border-color: --alpha(var(--color-ink) / 12%); background: --alpha(var(--color-ink) / 8%);
 }
 .dock-tile:active .dock-face { transform: scale(.94); }
+.dock-tile[aria-pressed="true"], .dock-tile[aria-expanded="true"] { color: var(--color-fg); }
 .dock-tile[aria-pressed="true"] .dock-face, .dock-tile[aria-expanded="true"] .dock-face {
-	border-color: --alpha(var(--color-ink) / 26%); background: rgb(150 150 150 / 34%);
+	border-color: color-mix(in srgb, var(--color-accent) 35%, transparent); background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+	box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 /* The focus ring follows the face, inside it over its edge (a scrolling tile
    strip clips what is outside), so it does not double a pressed face's edge. */
@@ -768,7 +775,7 @@
 /* Compact mode (phones, narrow viewports): the same bar, with tiles wider
    than their faces so a thumb reaches them, and the app's title capped so the
    tiles get the room (the bar carries everything here). */
-#app.compact { --tb-h: 46px; --dock-tile: 34px; }
+#app.compact { --tb-h: 46px; --dock-tile: 34px; --ws-gap: 0px; }
 #app.compact #dock { margin-inline: 2px 6px; flex: 1 1 auto; }
 #app.compact .tb-left { max-width: 32vw; }
 /* Compact: a maximized window shows its own title strip, so the bar's app

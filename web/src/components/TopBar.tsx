@@ -108,6 +108,10 @@ function BarButton({ id, title, label, cmd, on, tone, onClick, className = "", c
 	);
 }
 
+function BarSep() {
+	return <span aria-hidden="true" className="tb-sep" />;
+}
+
 /**
  * A button with its menu (Menu.tsx, under the button). Esc, Tab or a pick
  * gives the focus back: to the button when the menu was opened from the
@@ -317,6 +321,7 @@ export function TopBar() {
 					) : <span className="tb-app tb-btn pointer-events-none font-semibold"><Mark size={16} /><span className="truncate">Desktop</span></span>}
 				</BootSlot>
 			</nav>
+			<BarSep />
 			<Dock />
 			<div role="group" aria-label="Status" className="tb-right"
 				onPointerOver={(e) => { if (e.pointerType === "mouse") hover(itemView(e.target)); }}
@@ -327,13 +332,14 @@ export function TopBar() {
 					</BarButton>
 				)}
 				{APPLETS.map(({ id, Item }) => <Item key={id} open={pop?.view === id} onToggle={(kb) => toggle(id, kb)} />)}
+				<BarSep />
 				<button id="tb-status" type="button" title={ccOn ? undefined : `Control Center: ${label}`}
 					aria-label={`Control Center: ${label}`} aria-haspopup="dialog" aria-expanded={ccOn} aria-controls={ccOn ? "tb-cc" : undefined}
-					data-pop="" className={`tb-btn ${suspended ? "text-ok!" : ""}`}
+					data-pop="" className={`tb-btn tb-status-pill ${suspended ? "text-ok!" : ""}`}
 					onMouseDown={(e) => e.preventDefault()}
 					onKeyDown={(e) => { if (e.key === "ArrowDown" && !(ccOn && pop?.pinned)) { e.preventDefault(); toggle(CC, true); } }}
 					onClick={(e) => toggle(CC, e.detail === 0)}>
-					<ControlIcon size={16} /><span id="tb-status-label" className="sr-only">{label}</span>
+					<ControlIcon size={16} /><span id="tb-status-label" className="tb-status-label hidden sm:inline">{label}</span>
 				</button>
 			</div>
 			{ccOn && <ControlCenter anchorId="tb-status" kb={pop.kb} inside={onPopControl} onClose={closePop} />}
