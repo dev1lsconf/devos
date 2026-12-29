@@ -96,17 +96,17 @@ export function Menu({ id, label, header, items, anchor, point, onClose }: {
 	// In <body>, over everything in the page (the toast included), whatever its owner's stacking context.
 	return createPortal(
 		<div ref={box} id={id} role="menu" aria-label={label} onKeyDown={key} onContextMenu={(e) => e.preventDefault()}
-			className="popover fixed z-(--z-menu) flex max-h-[calc(100dvh-16px)] max-w-72 min-w-44 flex-col overflow-y-auto rounded-xl py-1 font-mono text-[12.5px] select-none"
+			className="popover fixed z-(--z-menu) flex max-h-[calc(100dvh-16px)] max-w-72 min-w-48 flex-col overflow-y-auto rounded-md py-1 font-mono text-[12px] select-none"
 			style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0 }}>
-			{header && <div aria-hidden="true" className="truncate px-3 pt-1.5 pb-1 font-sans text-[11.5px] font-medium text-faint">{header}</div>}
+			{header && <div aria-hidden="true" className="truncate border-b border-ink/8 px-3 pt-1.5 pb-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-faint">{header}</div>}
 			{items.map((it, i) => it === null
 				? <div key={`sep-${i}`} role="separator" className="my-1 border-t border-ink/10" />
 				: (
 					<button key={it.label} id={it.id} type="button" role="menuitem" disabled={it.disabled} onClick={() => { close.current("pick"); it.run(); }}
-						className="flex items-center gap-2.5 px-3 py-2 text-left text-muted enabled:hover:bg-ink/10 enabled:hover:text-fg focus-visible:bg-ink/10 focus-visible:text-fg focus-visible:outline-none disabled:cursor-default disabled:opacity-40 pointer-coarse:py-3">
-						<span aria-hidden="true" className="inline-flex w-[13px] flex-none justify-center">{it.icon}</span>
+						className="mx-1 flex items-center gap-2.5 rounded-[3px] px-2.5 py-1.5 text-left text-muted enabled:hover:bg-accent/10 enabled:hover:text-fg focus-visible:bg-accent/10 focus-visible:text-fg focus-visible:outline-none disabled:cursor-default disabled:opacity-40 pointer-coarse:py-3">
+						<span aria-hidden="true" className="inline-flex w-[13px] flex-none justify-center text-faint">{it.icon}</span>
 						<span className="truncate">{it.label}</span>
-						{it.keys && <span className="ml-auto pl-4 text-[11px] text-faint">{it.keys}</span>}
+						{it.keys && <span className="ml-auto pl-4 font-mono text-[10px] text-faint">{it.keys}</span>}
 					</button>
 				))}
 		</div>,
