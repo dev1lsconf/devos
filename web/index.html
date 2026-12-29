@@ -19,7 +19,7 @@
 <meta property="og:site_name" content="devOS">
 <meta property="og:title" content="devOS: Linux in your browser">
 <meta property="og:description" content="devOS: a Linux environment compiled to WebAssembly, running in your browser.">
-<meta property="og:url" content="https://dev1lsconf.github.io/devos/">
+<meta property="og:url" content="https://web-jade-two-n69m5omwaf.vercel.app/">
 <meta property="og:image" content="/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -113,7 +113,7 @@
 	const root = document.documentElement;
 	try {
 		const p = localStorage.getItem("kw.theme");
-		const theme = p === "light" || p === "hacker" ? p : (p !== "dark" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+		const theme = p === "light" || p === "dark" || p === "hacker" ? p : "hacker";
 		root.setAttribute("data-theme", theme);
 		const darkish = theme !== "light";
 		document.querySelector('meta[name="theme-color"]').setAttribute("content", darkish ? "#000000" : "#ffffff");

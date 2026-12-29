@@ -1,14 +1,12 @@
 # devOS Web Deployment
 
-## GitHub Pages
+## Vercel (live demo)
 
-devOS is deployed to GitHub Pages via workflow (`.github/workflows/` / Pages build type `workflow`).
+devOS uses Vercel as the canonical live demo.
 
-- Production URL: https://dev1lsconf.github.io/devos/
-- `VITE_BASE` must be `/devos/` for GitHub Pages project pages when needed by the build config; verify the deployed base path matches the Pages URL.
-- The workflow build should use: `pnpm install`, `pnpm build:web` (or the repo's web build script) and publish `web/.output/public` if Nitro output is used.
-
-## Vercel / self-host static
+- Production URL: https://web-jade-two-n69m5omwaf.vercel.app/
+- Set `VITE_BASE=/` for Vercel/root-domain deploys.
+- Vercel must serve the web app with COOP/COEP headers (already configured in `vercel.json`).
 
 Two `vercel.json` files, each complete for the Root Directory it sits in:
 
@@ -24,35 +22,58 @@ Output Directory fields on Auto so the matching `vercel.json` wins. Both
 files set the COOP/COEP/CORP headers the page needs for cross-origin
 isolation.
 
-For Vercel/root-domain deploys, set `VITE_BASE=/` (do **not** use `/devos/`).
+### Fully self-contained Vercel build (no mirror dependency)
+
+The default release build fetches kernel/distro assets from the mirror. For a
+self-contained deploy from the same origin:
+
+1. Download/stage `vendor/build/bundle/unkernel.wasm` and
+   `vendor/build/distro/alpine.erofs` (or the distros you ship) before build.
+2. Build with `KW_LOCAL=1` so local mode emits same-origin assets.
+3. Set the default distro to one that is actually present (Alpine-only works if
+   Alpine is the default).
+
+On CI/Vercel, local mode is disabled unless `KW_LOCAL=1` is set.
 
 ## COOP/COEP requirements
 
-devOS relies on cross-origin isolation features for the full WebAssembly/Linux experience (SharedArrayBuffer/worker paths depending on config). Serve with:
+devOS relies on cross-origin isolation features for the full WebAssembly/Linux
+experience (SharedArrayBuffer/worker paths depending on config). Serve with:
 
 ```http
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-Also ensure embedded/cross-origin resources send compatible CORP/CORS headers where required. See `web/vite.config.ts` and `vercel.json` for the configured headers.
+Also ensure embedded/cross-origin resources send compatible CORP/CORS headers
+where required. See `web/vite.config.ts` and `vercel.json` for the configured
+headers.
 
 ## Environment/config overrides
 
 Build-time (Vite) variables:
 
-- `VITE_BASE` — base path (`/` for Vercel/root, `/devos/` for GitHub Pages project path).
-- `VITE_DOCS_URL` — Docs window URL (default: `https://github.com/dev1lsconf/devos#readme`; set to your published docs site when available).
-- `VITE_WISP_SERVERS` — comma-separated Wisp endpoints, e.g. `wss://wisp.example.com/`.
-- `VITE_ROUTE_OVERRIDES` — JSON object mapping guest hostnames to fetch-route bases, merged over defaults. Example: `VITE_ROUTE_OVERRIDES='{"deb.debian.org":"https://mirror.example.com/deb"}'`
-- `KW_WISP` — legacy/build-time Wisp list supported by `web/vite.config.ts` (`__KW_WISP__`).
+- `VITE_BASE` — base path (`/` for Vercel/root deploys).
+- `VITE_DOCS_URL` — Docs window URL (default:
+  `https://github.com/dev1lsconf/devos#readme`; set to your published docs site
+  when available).
+- `VITE_WISP_SERVERS` — comma-separated Wisp endpoints, e.g.
+  `wss://wisp.example.com/`.
+- `VITE_ROUTE_OVERRIDES` — JSON object mapping guest hostnames to fetch-route
+  bases, merged over defaults. Example:
+  `VITE_ROUTE_OVERRIDES='{"deb.debian.org":"https://mirror.example.com/deb"}'`
+- `KW_WISP` — legacy/build-time Wisp list supported by `web/vite.config.ts`
+  (`__KW_WISP__`).
 
-Runtime URL params (still supported): `?wisp=...`, `?routes=0`, `?distro=...`, etc. See `web/src/config.ts`.
+Runtime URL params (still supported): `?wisp=...`, `?routes=0`, `?distro=...`,
+etc. See `web/src/config.ts`.
 
 ## Self-host checklist
 
 1. Build web: `pnpm build:web` (or `bun run --cwd web build`).
 2. Serve `web/.output/public` with COOP/COEP headers.
-3. Confirm `VITE_BASE` matches the mounted path (`/` or subpath).
-4. Validate `/`, service worker/preview routes, and static assets load without COEP/CORP errors.
-5. For custom domains/mirrors/routes, set env overrides and verify guest network behavior before changing compatibility defaults.
+3. Confirm `VITE_BASE` matches the mounted path (`/` for root domains).
+4. Validate `/`, service worker/preview routes, and static assets load without
+   COEP/CORP errors.
+5. For custom domains/mirrors/routes, set env overrides and verify guest network
+   behavior before changing compatibility defaults.

@@ -5,7 +5,7 @@
 Built and maintained by [dev1lsconf](https://github.com/dev1lsconf). devOS keeps upstream engine compatibility where required and gives clear attribution to [unkernel](https://github.com/pithings/unkernel).
 
 <p align="center">
-  <a href="https://dev1lsconf.github.io/devos/"><b>Live devOS</b></a> ·
+  <a href="https://web-jade-two-n69m5omwaf.vercel.app/"><b>Live devOS</b></a> ·
   <a href="https://github.com/dev1lsconf/devos"><b>Repository</b></a> ·
   <a href="docs/ROADMAP.md"><b>Roadmap</b></a> ·
   <a href="docs/devos-branding.md"><b>Branding boundary</b></a>
@@ -32,7 +32,7 @@ pnpm typecheck:web
 pnpm build:web
 ```
 
-Live: **https://dev1lsconf.github.io/devos/**
+Live demo: **https://web-jade-two-n69m5omwaf.vercel.app/**
 
 ## Screenshots
 
@@ -53,7 +53,7 @@ Live: **https://dev1lsconf.github.io/devos/**
 devOS runs on the unkernel engine for WebAssembly Linux execution. For low-level engine/SDK/kernel details, use upstream references:
 
 - [pithings/unkernel](https://github.com/pithings/unkernel)
-- [devOS docs](https://dev1lsconf.github.io/devos/docs/)
+- [devOS live demo](https://web-jade-two-n69m5omwaf.vercel.app/)
 
 Technical identifiers such as bundle names, build plumbing, runtime storage contracts, and mirror routes may remain upstream for compatibility. See [`docs/devos-branding.md`](docs/devos-branding.md).
 

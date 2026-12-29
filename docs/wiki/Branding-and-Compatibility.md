@@ -7,7 +7,7 @@ devOS renames the **product experience**. It does not blindly rename technical c
 - Product name: devOS
 - Web UI labels, boot/about copy, metadata
 - Fork docs, roadmap, project/repo identity
-- DevOS domain: https://dev1lsconf.github.io/devos/
+- DevOS live demo: https://web-jade-two-n69m5omwaf.vercel.app/
 
 ## Keep for compatibility
 

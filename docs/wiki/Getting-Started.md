@@ -14,7 +14,7 @@ bun install
 bun run dev
 ```
 
-For GitHub Pages builds, the base path is `/devos/` (set by workflow via `VITE_BASE=/devos/`).
+For Vercel/root-domain builds, keep the base path as `/` (`VITE_BASE=/`).
 
 ## Build
 

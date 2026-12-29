@@ -6,7 +6,7 @@ The canonical roadmap lives in the repository: [docs/ROADMAP.md](../ROADMAP.md).
 
 ### Phase 1 - Branding & identity
 - devOS naming on visible surfaces
-- GitHub Pages domain/canonical setup
+- Vercel live demo/canonical setup
 - Branding boundary documentation
 
 ### Phase 2 - Product UX
@@ -15,7 +15,7 @@ The canonical roadmap lives in the repository: [docs/ROADMAP.md](../ROADMAP.md).
 - devOS About/System identity details
 
 ### Phase 3 - Deployability
-- Pages workflow
+- Vercel deployment
 - env-based config
 - self-host docs
 

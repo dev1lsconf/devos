@@ -13,7 +13,7 @@ This roadmap tracks the devOS fork direction. devOS is based on [unkernel](https
 - [x] Set devOS web identity (title, manifest, boot/about, launcher copy)
 - [x] Define branding boundary: visible devOS vs technical unkernel/kw compatibility
 - [x] Update user-facing reset/llms/docs links with upstream attribution
-- [x] Set GitHub Pages domain as canonical web URL
+- [x] Set Vercel as canonical live demo URL
 - [ ] Audit remaining user-facing `unkernel` strings in web UI/apps
 - [ ] Add devOS README screenshots/demo GIF
 - [ ] Create devOS social preview / OG image aligned with branding
@@ -28,7 +28,7 @@ This roadmap tracks the devOS fork direction. devOS is based on [unkernel](https
 
 ## Next — Phase 3: Deployability & config
 
-- [ ] GitHub Pages deployment workflow for web demo/docs
+- [x] Vercel deployment for web demo/docs (COOP/COEP via vercel.json)
 - [ ] Environment-based config for mirrors/routes/domain/analytics opt-in
 - [ ] Document self-hosting with COOP/COEP headers
 - [ ] Review and track Docker web image build

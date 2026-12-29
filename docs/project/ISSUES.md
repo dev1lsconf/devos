@@ -11,7 +11,7 @@
 - [ ] About panel: devOS version + upstream engine attribution/build info
 
 ## P3 Deployability
-- [ ] Validate GitHub Pages workflow on main
+- [ ] Validate Vercel deployment on main
 - [ ] Document COOP/COEP/self-host requirements for devOS web
 - [ ] Make domain/mirror/routes configurable via env
 

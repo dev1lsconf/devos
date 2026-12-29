@@ -19,7 +19,7 @@ This repo uses GitHub Projects for roadmap tracking. The `gh` token currently la
 
 1. Audit remaining user-facing unkernel strings (P1, web)
 2. Add devOS screenshots/OG image (P1, docs/web)
-3. GitHub Pages deployment validation (P3, deploy)
+3. Vercel deployment validation (P3, deploy)
 4. Onboarding flow (P2, web)
 5. Boot presets (P2, web/config)
 6. Env-based mirror/domain config (P3, web/config)

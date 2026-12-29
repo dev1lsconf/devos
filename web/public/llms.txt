@@ -5,7 +5,7 @@
 ## devOS
 
 - [devOS repository](https://github.com/dev1lsconf/devos): source, roadmap, branding boundary, and project docs
-- [devOS GitHub Pages](https://dev1lsconf.github.io/devos/): live devOS web experience
+- [devOS live demo (Vercel)](https://web-jade-two-n69m5omwaf.vercel.app/): live devOS web experience
 - [Branding boundary](https://github.com/dev1lsconf/devos/blob/main/docs/devos-branding.md): what is devOS identity vs upstream compatibility
 
 ## Engine reference (upstream compatibility)

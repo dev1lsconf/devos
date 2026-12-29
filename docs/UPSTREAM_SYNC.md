@@ -31,7 +31,7 @@ Record intentional divergences in PR/commit messages and summarize here when dur
 | --- | --- | --- | --- | --- | --- |
 | Web branding | devOS identity, onboarding, presets, hacker theme | unkernel branding | Product direction | Low (UI only) | 2026-11-30 |
 | Docs | devOS-first README/docs/wiki | Upstream technical README | Product clarity | Low | 2026-11-30 |
-| Deploy/docs | GitHub Pages/Vercel/devOS deployment docs | Upstream deploy model | devOS operations | Low | 2026-11-30 |
+| Deploy/docs | Vercel/devOS deployment docs (live demo) | Upstream deploy model | devOS operations | Low | 2026-11-30 |
 
 ## Sync workflow
 
