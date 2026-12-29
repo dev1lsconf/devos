@@ -236,7 +236,7 @@ export interface DistroEntry {
 /** The images offered, debian first. */
 export const DISTROS_OFFERED: readonly DistroEntry[] = DISTROS;
 /** The ?distro= default. */
-export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "debian")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
+export const DEFAULT_DISTRO = DISTROS_OFFERED.find((d) => d.name === "alpine")?.name ?? DISTROS_OFFERED[0]?.name ?? "none";
 
 /**
  * Plain-HTTP hosts the guest's network answers with fetch() (net.ts), each
