@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "bun install --cwd web",
-  "buildCommand": "bun run --cwd web build",
+  "buildCommand": "KW_KERNEL_RELEASE=v0.3.0-261207-8a09fc1 bun run --cwd web build",
   "outputDirectory": "web/.output/public",
   "framework": null,
   "headers": [
